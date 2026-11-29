@@ -50,7 +50,7 @@ describe('desktop chat bridge', () => {
       runtime.store.putDoc('ticket', ticketId, ticket)
       persistReply('prior_reply', 'Prior reply')
       vi.spyOn(runtime, 'submitInboxTrigger').mockImplementation(async trigger => {
-        runtime.store.putDoc('ticket', ticketId, { ...ticket, inputs: [{ triggerId: trigger.id }] })
+        runtime.store.putDoc('ticket', ticketId, { ...ticket, inputs: [{ kind: 'trigger', triggerId: trigger.id }] })
         runtime.store.withApprovalContinuation(ticketId, 'ap_fixture', () => {
           persistReply('continuation_reply', 'Approval continuation reply')
         })
@@ -62,11 +62,58 @@ describe('desktop chat bridge', () => {
       await chatTurn(runtime, 'desktop-test', 'Continue', (type, text) => { events.push({ type, text }) })
 
       expect(events.filter(event => event.type !== 'status')).toEqual([
+        { type: 'task', text: ticketId },
         { type: 'delta', text: 'Current reply' },
         { type: 'reply', text: 'Current reply' },
       ])
       expect(runtime.store.listApprovalContinuationReplies(ticketId, 'ap_fixture')).toEqual([
         { id: 'continuation_reply', text: 'Approval continuation reply', createdAt: at },
+      ])
+    } finally {
+      await runtime.finish()
+      fs.rmSync(home, { recursive: true, force: true })
+    }
+  })
+
+  it.each(['stored', 'queued'] as const)('emits a stopped event when a resident turn returns %s', async result => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-desktop-chat-'))
+    const runtime = Runtime.create({ home, model: new MockModel(), env: {} })
+    try {
+      const task = {
+        id: 'task_resident', originTriggerId: 'canonical_trigger', inputs: [],
+        channels: [{ source: 'cli', thread: 'desktop-test', address: { desktop: '1' } }],
+      }
+      let settle: (() => void) | undefined
+      vi.spyOn(runtime, 'submitInboxTrigger').mockImplementation(async trigger => {
+        runtime.store.putDoc('inbox_trigger_identity', JSON.stringify([trigger.source, trigger.id]), {
+          id: task.originTriggerId,
+        })
+        runtime.store.putDoc('ticket', 'task_unrelated', {
+          ...task, id: 'task_unrelated', originTriggerId: 'unrelated_trigger',
+          inputs: [{ kind: 'context', triggerId: task.originTriggerId }],
+        })
+        runtime.store.putDoc('ticket', task.id, task)
+        await new Promise<void>(resolve => {
+          const timeout = setTimeout(resolve, 1000)
+          settle = () => { clearTimeout(timeout); resolve() }
+        })
+        return result
+      })
+      const events: { type: string; text: string }[] = []
+      await chatTurn(runtime, 'desktop-test', 'Stop after starting', (type, text) => {
+        events.push({ type, text })
+        if (type === 'task' && text === task.id) {
+          runtime.store.putDoc('ticket', task.id, {
+            ...task,
+            ended: { outcome: 'stopped' },
+            collab: { approvals: [{ id: 'approval-raced-with-stop', status: 'pending' }] },
+          })
+          settle?.()
+        }
+      })
+      expect(events.filter(event => event.type === 'task' || event.type === 'stopped' || event.type === 'reply')).toEqual([
+        { type: 'task', text: task.id },
+        { type: 'stopped', text: '' },
       ])
     } finally {
       await runtime.finish()
@@ -467,9 +514,72 @@ it('negotiates the desktop protocol and rejects an unknown version before creati
     expect(frames.map(frame => frame.type)).toEqual(['hello', 'model', 'history', 'catalog', 'status'])
     expect(frames[0]).toEqual({
       type: 'hello',
-      text: { version: 1, capabilities: ['chat', 'history', 'catalog', 'approvals', 'project.workspace', 'tasks.catalog', 'history.page'] },
+      text: { version: 1, capabilities: ['chat', 'history', 'catalog', 'approvals', 'project.workspace', 'tasks.catalog', 'history.page', 'task.cancel'] },
     })
   } finally {
     fs.rmSync(temp, { recursive: true, force: true })
   }
 })
+
+it('reads a scoped cancel control while a chat turn is waiting for the owner inbox', async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-desktop-control-'))
+  const store = new Store(home)
+  const now = Date.now()
+  store.appendInboxEvent({
+    inboxId: 'owner', source: 'fixture', sourceEventId: 'hold', payload: '{}', readyAt: now,
+  })
+  const hold = store.claimInboxRun('owner', now, 1)!
+  store.putDoc('ticket', 'fixture-stoppable', {
+    id: 'fixture-stoppable', title: 'Pending fixture task', brief: 'Pending fixture task', speculative: false,
+    originTriggerId: 'fixture-origin', createdAt: new Date(now).toISOString(), inputs: [],
+    mandate: {
+      strength: 'explicit', policyVersion: 'fixture', scope: 'Pending fixture task',
+      actor: { source: 'cli', id: 'you' }, basis: 'addressed',
+    },
+    assignments: [{ id: 'assignment', state: 'running', speculative: false }],
+    channels: [{ source: 'cli', thread: 'desktop-local', address: { desktop: '1' } }],
+    threadKeys: ['cli:desktop-local'],
+  })
+  const child = spawn(process.execPath, ['--import', 'tsx', 'src/cli/main.ts', 'desktop-bridge'], {
+    env: {
+      PATH: process.env.PATH, LOFIBOT_HOME: home, LOFIBOT_ALLOW_MOCK_FIXTURE: '1',
+      LOFIBOT_DESKTOP_PROTOCOL: '1',
+    },
+    timeout: 15_000,
+  })
+  const exited = once(child, 'close')
+  const lines = createInterface({ input: child.stdout })
+  let cancelled = false
+  try {
+    for await (const line of lines) {
+      const event = JSON.parse(line)
+      if (event.type === 'status' && event.text === 'Ready') {
+        child.stdin.write(JSON.stringify({ text: 'Please investigate a small fixture note' }) + '\n')
+      } else if (event.type === 'status' && event.text === 'Working…') {
+        child.stdin.write(JSON.stringify({
+          type: 'task.cancel', requestId: 'cancel-fixture', taskId: 'fixture-stoppable',
+        }) + '\n')
+      } else if (event.type === 'task.cancelled') {
+        expect(event).toEqual({
+          type: 'task.cancelled', requestId: 'cancel-fixture', taskId: 'fixture-stoppable', state: 'stopped',
+        })
+        expect(store.getDoc<Ticket>('ticket', 'fixture-stoppable')?.ended).toMatchObject({
+          by: 'human', outcome: 'stopped',
+        })
+        expect(store.finishInboxRun(hold.id, Date.now())).toBe(true)
+        cancelled = true
+        child.stdin.end()
+      } else if (event.type === 'reply') {
+        expect(cancelled).toBe(true)
+      }
+    }
+    expect(await exited).toEqual([0, null])
+    expect(cancelled).toBe(true)
+  } finally {
+    lines.close()
+    child.kill()
+    await exited
+    store.close()
+    fs.rmSync(home, { recursive: true, force: true })
+  }
+}, 20_000)
