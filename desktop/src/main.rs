@@ -21,7 +21,7 @@ mod local_vt;
 mod terminal_panel;
 
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::{Receiver, Sender};
 
 use bridge::{Approval, ApprovalContinuation, ApprovalRequest, ApprovalResponse, Decision, Event, HistoryEntry, Request};
@@ -31,7 +31,11 @@ use rune::{App, AppSpec, TextEdit, Tx, Waker};
 struct Turn {
     prompt: String,
     reply: String,
-    failed: bool,
+    preview: String,
+    preview_retired: bool,
+    active_preview: Option<String>,
+    committed_previews: HashSet<String>,
+    error: Option<String>,
     progress: Vec<String>,
 }
 
@@ -532,6 +536,9 @@ impl Chat {
         self.cancellation.notice = Some(match response {
             TaskCancelResponse::Cancelled { state: TaskCancelState::Stopped, .. } => {
                 self.cancellation.stopped = true;
+                if let Some(turn) = self.turns.last_mut() {
+                    turn.preview.clear();
+                }
                 self.status = "Task stopped".into();
                 "Task stopped.".into()
             }
@@ -672,9 +679,53 @@ impl Chat {
         };
         match event {
             Event::Hello(_) | Event::Model(_) | Event::History(_) | Event::HistoryPage(_) | Event::Catalog(_) | Event::ConnectionError(_) | Event::Approval(_) | Event::Tasks(_) | Event::Task(_) | Event::Cancel(_) => unreachable!(),
-            Event::Delta(body) => turn.reply.push_str(&body),
+            Event::Preview(body) => {
+                if body.is_empty() {
+                    turn.preview.clear();
+                } else if self.busy && !turn.preview_retired && !self.cancellation.stopped && self.state != workspace::BotState::Waiting
+                    && turn.preview.len().saturating_add(body.len()) <= 512 * 1024
+                {
+                    turn.preview.push_str(&body);
+                }
+            }
+            Event::PreviewFrame(frame) => {
+                if frame.text.is_empty() {
+                    if turn.active_preview.as_deref() == Some(frame.preview_id.as_str()) {
+                        turn.preview.clear();
+                        turn.active_preview = None;
+                    }
+                } else if self.busy && !self.cancellation.stopped && self.state != workspace::BotState::Waiting
+                    && !turn.committed_previews.contains(&frame.preview_id)
+                {
+                    if turn.active_preview.as_deref() != Some(frame.preview_id.as_str()) {
+                        turn.preview.clear();
+                        turn.active_preview = Some(frame.preview_id);
+                    }
+                    if turn.preview.len().saturating_add(frame.text.len()) <= 512 * 1024 {
+                        turn.preview.push_str(&frame.text);
+                    }
+                }
+            }
+            Event::ReplyCommit(frame) => {
+                if !turn.committed_previews.insert(frame.preview_id.clone()) {
+                    return;
+                }
+                if turn.active_preview.as_deref() == Some(frame.preview_id.as_str()) {
+                    turn.preview.clear();
+                    turn.active_preview = None;
+                }
+                turn.reply.push_str(&frame.text);
+            }
+            Event::Delta(body) => {
+                turn.preview_retired = true;
+                if turn.active_preview.is_none() {
+                    turn.preview.clear();
+                }
+                turn.reply.push_str(&body);
+            }
             Event::Status(status) => {
                 if status.starts_with("Needs approval") {
+                    turn.preview.clear();
                     self.state = workspace::BotState::Waiting;
                 } else if self.busy {
                     self.state = workspace::BotState::Working;
@@ -689,6 +740,7 @@ impl Chat {
             }
             Event::Reply(body) => {
                 self.cancellation.active_task = None;
+                turn.preview.clear();
                 turn.reply = body;
                 if self.submitted_draft_revision.take() == Some(self.draft_revision) {
                     self.clear_accepted_draft();
@@ -709,6 +761,7 @@ impl Chat {
                 self.submitted_draft_revision = None;
                 self.cancellation.active_task = None;
                 self.cancellation.stopped = true;
+                turn.preview.clear();
                 turn.reply = body;
                 turn.progress.push("Task stopped".into());
                 self.state = workspace::BotState::Idle;
@@ -721,8 +774,9 @@ impl Chat {
                 self.cancellation.active_task = None;
                 self.submitted_draft_revision = None;
                 self.state = workspace::BotState::Idle;
-                turn.failed = true;
-                turn.reply = body;
+                turn.error = Some(body);
+                turn.preview.clear();
+                turn.active_preview = None;
                 self.status = if self.cancellation.stopped { "Task stopped" } else { "Request failed" }.into();
                 self.busy = false;
                 if self.audio && !self.fixture {
@@ -1284,6 +1338,76 @@ mod tests {
             Ok(InspectionPreview::Code(doc)) if doc.text().contains("<<<<<<<") && doc.text().contains("Other")));
         chat.select_project(None);
         assert!(chat.git.is_none());
+    }
+
+    #[test]
+    fn keyed_reply_retirement_preserves_the_next_preview_in_one_turn() {
+        let mut chat = Chat { busy: true, ..Default::default() };
+        chat.turns.push(Turn::default());
+        let frame = |id: &str, text: &str| bridge::ReplyPreviewFrame {
+            preview_id: id.into(),
+            text: text.into(),
+        };
+        chat.apply(Event::PreviewFrame(frame("first", "Draft one")));
+        chat.apply(Event::PreviewFrame(frame("second", "Draft two")));
+        chat.apply(Event::ReplyCommit(frame("first", "Final one")));
+        chat.apply(Event::PreviewFrame(frame("first", "late")));
+        chat.apply(Event::PreviewFrame(frame("first", "")));
+        assert_eq!(chat.turns[0].preview, "Draft two");
+        chat.apply(Event::PreviewFrame(frame("second", " continued")));
+        assert_eq!(chat.turns[0].preview, "Draft two continued");
+        chat.apply(Event::ReplyCommit(frame("second", "\n\nFinal two")));
+        assert!(chat.turns[0].preview.is_empty());
+        assert_eq!(chat.turns[0].reply, "Final one\n\nFinal two");
+    }
+
+    #[test]
+    fn a_disconnect_preserves_a_committed_reply_and_discards_the_next_preview() {
+        let mut chat = Chat { busy: true, ..Default::default() };
+        chat.draft = TextEdit::new("Unsent edits");
+        chat.turns.push(Turn::default());
+        chat.apply(Event::ReplyCommit(bridge::ReplyPreviewFrame {
+            preview_id: "first".into(), text: "Saved answer".into(),
+        }));
+        chat.apply(Event::PreviewFrame(bridge::ReplyPreviewFrame {
+            preview_id: "second".into(), text: "Temporary preview".into(),
+        }));
+        assert_eq!(chat.turns[0].preview, "Temporary preview");
+
+        chat.apply(Event::ConnectionError("Connection lost".into()));
+        let turn = &chat.turns[0];
+        assert_eq!(turn.reply, "Saved answer");
+        assert_eq!(turn.error.as_deref(), Some("Connection lost"));
+        assert!(turn.preview.is_empty());
+        assert!(turn.active_preview.is_none());
+        assert_eq!(chat.draft.text, "Unsent edits");
+        assert!(!chat.busy);
+    }
+
+    #[test]
+    fn a_reply_preview_is_replaced_by_the_committed_reply_and_ends_at_approval() {
+        let mut chat = Chat { busy: true, ..Default::default() };
+        chat.turns.push(Turn::default());
+        chat.apply(Event::Preview("still generating".into()));
+        assert_eq!(chat.turns[0].preview, "still generating");
+        assert!(chat.turns[0].reply.is_empty());
+
+        chat.apply(Event::Delta("saved reply".into()));
+        assert!(chat.turns[0].preview.is_empty());
+        assert_eq!(chat.turns[0].reply, "saved reply");
+
+        chat.apply(Event::Preview("delayed socket chunk".into()));
+        assert!(chat.turns[0].preview.is_empty());
+        chat.turns.push(Turn::default());
+        chat.apply(Event::Preview("next turn".into()));
+        assert_eq!(chat.turns[1].preview, "next turn");
+        chat.apply(Event::Status("Needs approval".into()));
+        chat.apply(Event::Preview("late update".into()));
+        assert!(chat.turns[1].preview.is_empty());
+        chat.apply(Event::Reply("final reply".into()));
+        chat.apply(Event::Preview("late update".into()));
+        assert!(chat.turns[1].preview.is_empty());
+        assert_eq!(chat.turns[1].reply, "final reply");
     }
 
     #[test]
