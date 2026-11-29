@@ -45,9 +45,9 @@ interface VisibleReplyInput {
   previewId?: string
   model: Model
   messages: VisibleStreamRequest['messages']
+  expectedText: string
   explicitSecrets: readonly string[]
   discoveredSecrets: readonly string[]
-  redact: (text: string) => string
   eligible: () => boolean
 }
 
@@ -65,7 +65,7 @@ export async function streamDesktopReply(input: VisibleReplyInput): Promise<stri
   const signal = AbortSignal.any([scope.signal, controller.signal])
   const preview = createVisiblePreview(input.explicitSecrets, input.discoveredSecrets)
   const previewId = input.previewId ?? randomUUID()
-  let candidate = ''
+  let received = 0
   let emitted = false
   // A provider can stop sending frames while another process commits a stop.
   const idleCheck = setInterval(() => {
@@ -80,11 +80,12 @@ export async function streamDesktopReply(input: VisibleReplyInput): Promise<stri
       messages: input.messages,
       signal,
       onText(chunk) {
-        if (!permitted() || candidate.length + chunk.length > 512 * 1024) {
+        if (!permitted() || received + chunk.length > 512 * 1024
+          || !input.expectedText.startsWith(chunk, received)) {
           controller.abort()
           return
         }
-        candidate += chunk
+        received += chunk.length
         const text = preview(chunk)
         if (text) {
           scope.write(text, previewId)
@@ -92,7 +93,9 @@ export async function streamDesktopReply(input: VisibleReplyInput): Promise<stri
         }
       },
     })
-    if (permitted() && !signal.aborted && candidate.trim()) return input.redact(candidate)
+    if (permitted() && !signal.aborted && received === input.expectedText.length && input.expectedText.trim()) {
+      return input.expectedText
+    }
   } catch {
     // The caller can still use its existing reply when streaming is unavailable.
   } finally {
