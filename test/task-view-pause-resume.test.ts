@@ -16,14 +16,14 @@ import { Watchdog } from '../src/watchdog/watchdog.ts'
 import { tempHome } from './fixtures.ts'
 
 const OFFLINE_KEYS = [
-  'LOFIBOT_API_BASE',
-  'LOFIBOT_API_KEY',
-  'LOFIBOT_API_MODEL',
-  'LOFIBOT_API_TIMEOUT_MS',
-  'LOFIBOT_PROVIDER',
-  'LOFIBOT_GATEWAY_URL',
-  'LOFIBOT_GATEWAY_TOKEN',
-  'LOFIBOT_GATEWAY_MODEL',
+  'LKLBOT_API_BASE',
+  'LKLBOT_API_KEY',
+  'LKLBOT_API_MODEL',
+  'LKLBOT_API_TIMEOUT_MS',
+  'LKLBOT_PROVIDER',
+  'LKLBOT_GATEWAY_URL',
+  'LKLBOT_GATEWAY_TOKEN',
+  'LKLBOT_GATEWAY_MODEL',
   'DEEPSEEK_API_KEY',
   'OPENAI_API_KEY',
   'OPENROUTER_API_KEY',
@@ -115,7 +115,7 @@ afterAll(async () => {
 function offlineEnv(home: string, extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    LOFIBOT_HOME: home,
+    LKLBOT_HOME: home,
     NODE_NO_WARNINGS: '1',
     ...extra,
   }
@@ -152,10 +152,10 @@ function runCli(home: string, args: string[], extra: NodeJS.ProcessEnv = {}): Pr
 
 function liveModelEnv(): NodeJS.ProcessEnv {
   return {
-    LOFIBOT_API_BASE: modelBase,
-    LOFIBOT_API_KEY: 'test-key',
-    LOFIBOT_API_MODEL: 'fake',
-    LOFIBOT_API_TIMEOUT_MS: '20000',
+    LKLBOT_API_BASE: modelBase,
+    LKLBOT_API_KEY: 'test-key',
+    LKLBOT_API_MODEL: 'fake',
+    LKLBOT_API_TIMEOUT_MS: '20000',
   }
 }
 

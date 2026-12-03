@@ -229,7 +229,7 @@ mod unix {
             fn new() -> Self {
                 static NEXT: AtomicU64 = AtomicU64::new(0);
                 let path = env::temp_dir().join(format!(
-                    "lofibot-files-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)
+                    "lklbot-files-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)
                 ));
                 fs::create_dir(&path).unwrap();
                 Self(path.canonicalize().unwrap())

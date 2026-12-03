@@ -1,7 +1,7 @@
 # Native repair workflows
 
 Place an owner-controlled `native-bug-fix.json` in the state directory selected
-by `LOFIBOT_HOME`. The profile authorizes a fixed repository, a full Git
+by `LKLBOT_HOME`. The profile authorizes a fixed repository, a full Git
 baseline commit, and a verification command. An optional implementation command
 receives the task as one argument and must commit its changes inside its
 isolated checkout.
@@ -24,9 +24,9 @@ isolated checkout.
 ```
 
 Protect the configuration and commands with owner-only write permissions. Run
-`lofibot workflow bug-fix project "repair the list behavior"`. If another
+`lklbot workflow bug-fix project "repair the list behavior"`. If another
 process owns the Inbox, the CLI queues the request for a resident
-`lofibot serve` instance with the same profile.
+`lklbot serve` instance with the same profile.
 
 The verifier runs the configured command at the baseline and at the
 candidate in separate read-only Git snapshots. It requires the configured
@@ -34,7 +34,7 @@ failure at the baseline and a successful exit at the candidate with the
 same tool and environment identity. The candidate remains available in local
 artifact storage. The source checkout keeps its original files and refs.
 
-View progress with `lofibot receipt <ticketId>`. A repair without an
+View progress with `lklbot receipt <ticketId>`. A repair without an
 implementation adapter waits after baseline verification. An interrupted
 implementation with an unknown result waits for reconciliation, since another
 implementation attempt could duplicate its effect.

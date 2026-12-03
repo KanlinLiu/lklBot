@@ -11,7 +11,7 @@ import { approvalInboxEventKey, OWNER_INBOX_ID, Store } from '../src/store/sqlit
 import { lastPrompt, ScriptedModel } from './scripted-model.ts'
 
 it('scopes desktop decisions, requires the displayed action and deduplicates after a bridge restart', () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-desktop-approvals-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-desktop-approvals-'))
   const at = '2026-01-01T00:00:00.000Z'
   const action = 'Persist the approved fixture note'
   const actionId = approvalActionId(action)
@@ -45,8 +45,8 @@ it('scopes desktop decisions, requires the displayed action and deduplicates aft
       encoding: 'utf8',
       input: requests.map(request => JSON.stringify(request)).join('\n') + '\n',
       env: {
-        PATH: process.env.PATH, NODE_NO_WARNINGS: '1', LOFIBOT_HOME: home,
-        LOFIBOT_ALLOW_MOCK_FIXTURE: '1', LOFIBOT_AUTO_DREAM: '0', LOFIBOT_DESKTOP_CONVERSATION: conversation,
+        PATH: process.env.PATH, NODE_NO_WARNINGS: '1', LKLBOT_HOME: home,
+        LKLBOT_ALLOW_MOCK_FIXTURE: '1', LKLBOT_AUTO_DREAM: '0', LKLBOT_DESKTOP_CONVERSATION: conversation,
       },
       timeout: 30_000,
     })
@@ -190,7 +190,7 @@ it('scopes desktop decisions, requires the displayed action and deduplicates aft
 }, 60_000)
 
 it('recovers approval reply provenance for a pending Inbox job after reopen', async () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-approval-job-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-approval-job-'))
   const at = '2026-01-01T00:00:00.000Z'
   const ticketId = 'ticket_recovered'
   const approvalId = 'ap_recovered'
@@ -261,7 +261,7 @@ it('recovers approval reply provenance for a pending Inbox job after reopen', as
 })
 
 it('records a failed approval continuation when the resumed worker model fails', async () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-approval-worker-fail-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-approval-worker-fail-'))
   const at = new Date().toISOString()
   const action = 'Continue the fixture task'
   const actionId = approvalActionId(action)

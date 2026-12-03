@@ -18,11 +18,11 @@ it.each([
   { failedTool: true, modelId: 'configured-provider-model' },
   { failedTool: false, modelId: undefined },
 ])('traces actual model/tool steps with model metadata (%j)', async ({ failedTool, modelId }) => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-otel-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-otel-'))
   const store = new Store(home)
   const exporter = new InMemorySpanExporter()
   const redact = (text: string) => text.replaceAll('known-secret', '[redacted]')
-  const tracing = createAgentTracing({ LOFIBOT_TRACE_ENABLED: '1' }, redact, exporter)!
+  const tracing = createAgentTracing({ LKLBOT_TRACE_ENABLED: '1' }, redact, exporter)!
   const metrics = new Metrics(home)
   const tools = new ToolRegistry({ store, memory: new SessionMemory(store, redact), metrics, redact, log: () => {}, ports: {} as RolePorts, env: {} as never, scheduleJob: () => {}, routerTurn: async () => {} })
   if (failedTool) vi.spyOn(tools, 'invoke').mockRejectedValueOnce(new Error('private-exception-url-and-body'))
@@ -39,7 +39,7 @@ it.each([
     const spans = exporter.getFinishedSpans()
     const root = spans.find(span => span.name === 'agent.turn')!
     expect(root).toBeDefined()
-    expect(root.attributes['lofibot.assignment_id']).toBe('assignment1')
+    expect(root.attributes['lklbot.assignment_id']).toBe('assignment1')
     const modelSpans = spans.filter(span => span.name === 'model.complete')
     expect(modelSpans).toHaveLength(2)
     for (const span of modelSpans) expect(span.attributes['llm.model_name']).toBe(modelId ?? model.name)

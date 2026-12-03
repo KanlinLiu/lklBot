@@ -1146,9 +1146,9 @@ export async function runTurn(input: TurnInput): Promise<void> {
   return withSessionRole(input.session.role, () => input.tracing
     ? input.tracing.run('agent.turn', 'CHAIN', {
       'session.id': input.session.id,
-      'lofibot.role': input.session.role,
-      ...(input.session.ticketId ? { 'lofibot.ticket_id': input.session.ticketId } : {}),
-      ...(input.session.assignmentId ? { 'lofibot.assignment_id': input.session.assignmentId } : {}),
+      'lklbot.role': input.session.role,
+      ...(input.session.ticketId ? { 'lklbot.ticket_id': input.session.ticketId } : {}),
+      ...(input.session.assignmentId ? { 'lklbot.assignment_id': input.session.assignmentId } : {}),
     }, undefined, () => runTurnBody(input))
     : runTurnBody(input))
 }
@@ -1302,7 +1302,7 @@ async function runTurnBody(input: TurnInput): Promise<void> {
           captureVerification: record => { verification = record },
         }, input.model instanceof HttpAnthropic && imageReads.size < 4 ? read => { readImage = read } : undefined)
         const result = input.tracing
-          ? await input.tracing.run('tool.invoke', 'TOOL', { 'tool.name': toolCall.name, 'lofibot.tool_call_id': toolCall.id }, toolCall.args, invoke)
+          ? await input.tracing.run('tool.invoke', 'TOOL', { 'tool.name': toolCall.name, 'lklbot.tool_call_id': toolCall.id }, toolCall.args, invoke)
           : await invoke()
         content = redact(JSON.stringify(result))
       } catch (error) {

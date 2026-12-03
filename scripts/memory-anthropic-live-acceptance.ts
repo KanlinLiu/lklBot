@@ -11,9 +11,9 @@ import type { EnvPort, RolePorts } from '../src/shared/ports.ts'
 import { Store } from '../src/store/sqlite.ts'
 
 function nativeModel(): HttpAnthropic {
-  if (process.env.LOFIBOT_PROVIDER !== 'anthropic-native'
-    || !(process.env.ANTHROPIC_API_KEY?.trim() || process.env.LOFIBOT_API_KEY?.trim())) {
-    throw new Error('Native acceptance requires LOFIBOT_PROVIDER=anthropic-native and a configured API key.')
+  if (process.env.LKLBOT_PROVIDER !== 'anthropic-native'
+    || !(process.env.ANTHROPIC_API_KEY?.trim() || process.env.LKLBOT_API_KEY?.trim())) {
+    throw new Error('Native acceptance requires LKLBOT_PROVIDER=anthropic-native and a configured API key.')
   }
   const model = requireLiveModelFromEnv()
   if (!(model instanceof HttpAnthropic)) throw new Error('Native acceptance requires the Claude Messages transport.')
@@ -22,7 +22,7 @@ function nativeModel(): HttpAnthropic {
 
 async function verify(): Promise<void> {
   const model = nativeModel()
-  const home = mkdtempSync(join(tmpdir(), 'lofibot-native-memory-live-'))
+  const home = mkdtempSync(join(tmpdir(), 'lklbot-native-memory-live-'))
   const store = new Store(home)
   const originalFetch = globalThis.fetch
   let nativeRegistration = false

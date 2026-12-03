@@ -108,7 +108,7 @@ export function createLocalWorkflowVerifier(options: LocalWorkflowVerifierOption
       // Linux strict mode mounts a fresh /tmp. Bind these sibling paths under
       // /var/tmp so the checkout bind cannot be masked by that mount.
       const tempRoot = platform === 'linux' ? '/var/tmp' : os.tmpdir()
-      const root = fs.mkdtempSync(path.join(fs.realpathSync(tempRoot), 'lofibot-workflow-'))
+      const root = fs.mkdtempSync(path.join(fs.realpathSync(tempRoot), 'lklbot-workflow-'))
       const checkout = path.join(root, 'checkout')
       const scratch = path.join(root, 'scratch')
       const dispose = async () => fs.promises.rm(root, { recursive: true, force: true })

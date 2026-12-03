@@ -14,7 +14,7 @@ afterEach(() => {
 })
 
 function fixture() {
-  const source = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-implementation-source-'))
+  const source = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-implementation-source-'))
   homes.push(source)
   const git = (...argv: string[]) => execFileSync('/usr/bin/git', argv, { cwd: source, encoding: 'utf8' }).trim()
   git('init', '-q', '--template=')
@@ -68,7 +68,7 @@ describe('local native workflow implementation host', () => {
 
   it.skipIf(!hasSandbox())('publishes a clean changed descendant from an isolated clone using only task data', async () => {
     const { source, baseline, run, claim, context, git } = fixture()
-    vi.stubEnv('LOFIBOT_FIXTURE_SECRET', 'host-only-value')
+    vi.stubEnv('LKLBOT_FIXTURE_SECRET', 'host-only-value')
     const sourceFile = path.join(source, 'answer.txt')
     const publish = vi.fn(async ({ checkout, candidate }: { checkout: string; candidate: string }) => {
       expect(fs.readFileSync(path.join(checkout, 'answer.txt'), 'utf8')).toBe('correct behavior\n')
@@ -80,7 +80,7 @@ describe('local native workflow implementation host', () => {
         const fs = require('node:fs')
         const { execFileSync } = require('node:child_process')
         if (process.argv[1] !== ${JSON.stringify(context.task)}) process.exit(8)
-        if (process.env.LOFIBOT_FIXTURE_SECRET || process.env.HOME === ${JSON.stringify(os.homedir())}) process.exit(9)
+        if (process.env.LKLBOT_FIXTURE_SECRET || process.env.HOME === ${JSON.stringify(os.homedir())}) process.exit(9)
         try { fs.readFileSync(${JSON.stringify(sourceFile)}); process.exit(10) } catch {}
         fs.writeFileSync('answer.txt', 'correct behavior\\n')
         execFileSync('/usr/bin/git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',

@@ -32,7 +32,7 @@ afterEach(() => {
 })
 
 function temporaryHome(): string {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-memory-cases-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-memory-cases-'))
   homes.push(home)
   return home
 }
@@ -87,7 +87,7 @@ function page(memory: SessionMemory, session: MemorySession): string | undefined
 // public change or its regression scenario. It does not replay production traffic.
 describe('memory acceptance from public repository cases', () => {
   it('01 #188 Feishu conversation-first publishes an owner correction without a Worker', async () => {
-    // https://github.com/LofiSu/LofiBot/pull/188
+    // https://github.com/KanlinLiu/lklBot/pull/188
     const { store, memory } = open()
     const direct = router(store, 'feishu:customer-quote')
     const other = router(store, 'feishu:another-chat')
@@ -112,7 +112,7 @@ describe('memory acceptance from public repository cases', () => {
   })
 
   it('02 #184 a stale quotation completion loses to a concurrent correction and retries cleanly', async () => {
-    // https://github.com/LofiSu/LofiBot/pull/184
+    // https://github.com/KanlinLiu/lklBot/pull/184
     const { store, memory } = open()
     const target = router(store, 'feishu:quote-branch')
     const notePath = '/memories/quote.md'
@@ -142,7 +142,7 @@ describe('memory acceptance from public repository cases', () => {
   })
 
   it('03 #198 Feishu busy recovery preserves evidence across scan pages and a restart', async () => {
-    // https://github.com/LofiSu/LofiBot/pull/198
+    // https://github.com/KanlinLiu/lklBot/pull/198
     const first = open()
     const workers = Array.from({ length: 40 }, (_, index) =>
       worker(first.store, `busy_${index}`, ['im:feishu-busy']))
@@ -168,8 +168,8 @@ describe('memory acceptance from public repository cases', () => {
   })
 
   it('04 #90 and #107 iMessage lookalike destinations do not share notes after a subscription drops', async () => {
-    // https://github.com/LofiSu/LofiBot/pull/90
-    // https://github.com/LofiSu/LofiBot/pull/107
+    // https://github.com/KanlinLiu/lklBot/pull/90
+    // https://github.com/KanlinLiu/lklBot/pull/107
     const { store, memory } = open()
     const handle = 'fixture-contact@example.com'
     const directThread = `imessage:${imessageThreadFor({ handle, isGroup: false })}`
@@ -191,7 +191,7 @@ describe('memory acceptance from public repository cases', () => {
   })
 
   it('05 #174 connector wakes and generated reminders never become unattended human evidence', async () => {
-    // https://github.com/LofiSu/LofiBot/pull/174
+    // https://github.com/KanlinLiu/lklBot/pull/174
     const { store, memory } = open()
     const target = router(store, 'feishu:approvals')
     evidence(store, target, 'CONNECTOR_EVENT\nrecordId=drive-synthetic\nrelatedMemory=Unapproved version')
@@ -212,7 +212,7 @@ describe('memory acceptance from public repository cases', () => {
   })
 
   it('06 #124 competing SQLite runtimes claim once and reopen without processing a published row again', async () => {
-    // https://github.com/LofiSu/LofiBot/pull/124
+    // https://github.com/KanlinLiu/lklBot/pull/124
     const first = open()
     const target = router(first.store, 'feishu:durable-replay')
     evidence(first.store, target, 'Only publish the reconciled result once after restart.')
@@ -238,7 +238,7 @@ describe('memory acceptance from public repository cases', () => {
   })
 
   it('07 #131 WAL backup restores a coherent page and cursor while pending evidence remains eligible', async () => {
-    // https://github.com/LofiSu/LofiBot/pull/131
+    // https://github.com/KanlinLiu/lklBot/pull/131
     const live = open()
     const target = router(live.store, 'cli:snapshot')
     const received: string[] = []
@@ -266,7 +266,7 @@ describe('memory acceptance from public repository cases', () => {
   })
 
   it('08 #99 mesh evidence backoff survives process loss and leaves sibling scopes independently writable', async () => {
-    // https://github.com/LofiSu/LofiBot/pull/99
+    // https://github.com/KanlinLiu/lklBot/pull/99
     const original = open()
     const older = worker(original.store, 'mesh_old', ['im:mesh'])
     const newer = worker(original.store, 'mesh_new', ['im:mesh'])
@@ -295,7 +295,7 @@ describe('memory acceptance from public repository cases', () => {
   })
 
   it('09 #185 the one-shot exit pass publishes a resumed human decision and edits a stale note', async () => {
-    // https://github.com/LofiSu/LofiBot/pull/185
+    // https://github.com/KanlinLiu/lklBot/pull/185
     const seed = open()
     const target = router(seed.store, 'cli:human-review')
     const notePath = '/memories/approval.md'
@@ -327,8 +327,8 @@ describe('memory acceptance from public repository cases', () => {
   })
 
   it('10 #112 and #204 legacy archive keeps old summaries visible only through the archive entry', async () => {
-    // https://github.com/LofiSu/LofiBot/pull/112
-    // https://github.com/LofiSu/LofiBot/pull/204
+    // https://github.com/KanlinLiu/lklBot/pull/112
+    // https://github.com/KanlinLiu/lklBot/pull/204
     const { home, store, memory } = open()
     const scope = router(store, 'cli:archive-comparison')
     memory.execute(scope, { command: 'create', path: '/memories/MEMORY.md', file_text: 'New trusted index' })
@@ -339,7 +339,7 @@ describe('memory acceptance from public repository cases', () => {
     const inspect = (...args: string[]) => {
       const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('DS_AGENT_')))
       const result = spawnSync(process.execPath, ['--import', 'tsx', 'src/cli/main.ts', 'memory', ...args], {
-        encoding: 'utf8', env: { ...env, LOFIBOT_HOME: home, NODE_NO_WARNINGS: '1' }, timeout: 15_000,
+        encoding: 'utf8', env: { ...env, LKLBOT_HOME: home, NODE_NO_WARNINGS: '1' }, timeout: 15_000,
       })
       expect(result.status, result.stderr).toBe(0)
       return result.stdout

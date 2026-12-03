@@ -264,12 +264,12 @@ export function renderHtml(snapshot: UiSnapshot): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LofiBot Dashboard</title>
+<title>lklBot Dashboard</title>
 <style>${PAGE_STYLE}</style>
 </head>
 <body>
 <header>
-  <h1>LofiBot Dashboard</h1>
+  <h1>lklBot Dashboard</h1>
   <span class="sub" id="generated">generated ${escapeHtml(snapshot.generatedAt)}</span>
   <span class="sub">stream <span class="live" id="live">connecting</span></span>
 </header>

@@ -12,10 +12,10 @@ const restrictedTools = new Set([
 ])
 
 export function restrictedToolPermissions(env: NodeJS.ProcessEnv): boolean {
-  const mode = env.LOFIBOT_TOOL_PERMISSIONS?.trim()
+  const mode = env.LKLBOT_TOOL_PERMISSIONS?.trim()
   if (!mode) return false
   if (mode === 'restricted') return true
-  throw new UserError('LOFIBOT_TOOL_PERMISSIONS must be unset or restricted')
+  throw new UserError('LKLBOT_TOOL_PERMISSIONS must be unset or restricted')
 }
 
 const POLICY_KIND = 'runtime_policy'

@@ -19,13 +19,13 @@ import { memorySpec, SessionMemory, transcriptSpec } from '../src/memory/tools.t
 afterEach(() => vi.unstubAllGlobals())
 
 it('opts into native Messages without changing existing Anthropic presets or gateway precedence', () => {
-  const env = { LOFIBOT_PROVIDER: 'anthropic-native', ANTHROPIC_API_KEY: 'native-fixture' }
+  const env = { LKLBOT_PROVIDER: 'anthropic-native', ANTHROPIC_API_KEY: 'native-fixture' }
   const model = createModelFromEnv(env)
   expect(model).toBeInstanceOf(HttpAnthropic)
   expect(requireLiveModelFromEnv(env)).toBeInstanceOf(HttpAnthropic)
-  expect(roleModelsFromEnv({ ...env, LOFIBOT_WORKER_MODEL: 'worker' }, model).worker).toBeInstanceOf(HttpAnthropic)
-  expect(createModelFromEnv({ ...env, LOFIBOT_PROVIDER: 'anthropic' })).toBeInstanceOf(HttpOpenAI)
-  expect(createModelFromEnv({ ...env, LOFIBOT_GATEWAY_URL: 'http://localhost', LOFIBOT_GATEWAY_TOKEN: 'fixture' }))
+  expect(roleModelsFromEnv({ ...env, LKLBOT_WORKER_MODEL: 'worker' }, model).worker).toBeInstanceOf(HttpAnthropic)
+  expect(createModelFromEnv({ ...env, LKLBOT_PROVIDER: 'anthropic' })).toBeInstanceOf(HttpOpenAI)
+  expect(createModelFromEnv({ ...env, LKLBOT_GATEWAY_URL: 'http://localhost', LKLBOT_GATEWAY_TOKEN: 'fixture' }))
     .toBeInstanceOf(HttpOpenAI)
 })
 
@@ -257,7 +257,7 @@ it('imports a bounded owner JPEG and rejects directories and oversized files in 
   const path = '/memories/fixture.jpeg'
   const runImport = (filename: string) => spawnSync(process.execPath, [
     '--import', 'tsx', 'src/cli/main.ts', 'memory', 'import-image', '--session', sessionId, '--file', filename, '--path', path,
-  ], { env: { ...process.env, LOFIBOT_HOME: home }, encoding: 'utf8' })
+  ], { env: { ...process.env, LKLBOT_HOME: home }, encoding: 'utf8' })
   try {
     writeFileSync(file, jpeg)
     writeFileSync(oversized, Buffer.concat([jpeg, Buffer.alloc(128 * 1024)]))

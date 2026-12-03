@@ -1,15 +1,15 @@
-![LofiBot banner with a cobalt mascot and chartreuse eyes](docs/assets/lofibot-banner.png)
+# lklBot
 
-# LofiBot
+> lklBot is a personal fork of [LofiSu/LofiBot](https://github.com/LofiSu/LofiBot), maintained by Kanlin Liu. Original code and assets retain their upstream attribution and MIT license. See [fork changes and migration](docs/FORK.md).
 
 English · [简体中文](README.zh-CN.md)
 
-LofiBot is a personal AI agent that runs locally. It remembers context across sessions, handles scheduled work, and includes a native desktop client. Its TypeScript runtime routes messages to background Workers, keeps state in SQLite, and delivers replies through the desktop app, CLI, and connected channels.
+lklBot is a personal AI agent that runs locally. It remembers context across sessions, handles scheduled work, and includes a native desktop client. Its TypeScript runtime routes messages to background Workers, keeps state in SQLite, and delivers replies through the desktop app, CLI, and connected channels.
 
 ## What it does
 
 - **Conversation and execution:** the Router receives messages and assigns work. Workers run tasks in separate async ReAct sessions and report back to the Router, which delivers visible replies through a persistent Outbox.
-- **Memory across sessions:** LofiBot stores scoped transcripts, editable notes, linked topic pages, and a limited startup context. Its consolidation process checks source evidence before publishing a new memory version.
+- **Memory across sessions:** lklBot stores scoped transcripts, editable notes, linked topic pages, and a limited startup context. Its consolidation process checks source evidence before publishing a new memory version.
 - **Scheduled work:** a resident daemon handles routines and channel events. The Watchdog detects assignments that stop making progress.
 - **Native desktop:** the Rust/Rune client keeps conversations and drafts, streams replies, shows tasks and approvals, and includes project terminals.
 - **Tools and controls:** tasks can use sandboxed tools, optional MCP servers, local specialist agents, and owner approval flows.
@@ -20,20 +20,20 @@ LofiBot is a personal AI agent that runs locally. It remembers context across se
 Requires Node.js 22.15+, pnpm, and an OpenAI-compatible model. Replace the example values with your model settings.
 
 ```bash
-git clone https://github.com/LofiSu/LofiBot.git
-cd LofiBot
+git clone https://github.com/KanlinLiu/lklBot.git
+cd lklBot
 pnpm install
-export LOFIBOT_API_BASE=https://models.example/v1
-export LOFIBOT_API_KEY=your-key
-export LOFIBOT_API_MODEL=your-model-id
-pnpm lofibot init
-pnpm lofibot chat "Summarize the open tickets"
-pnpm lofibot tasks
+export LKLBOT_API_BASE=https://models.example/v1
+export LKLBOT_API_KEY=your-key
+export LKLBOT_API_MODEL=your-model-id
+pnpm lklbot init
+pnpm lklbot chat "Summarize the open tickets"
+pnpm lklbot tasks
 ```
 
-The package, executable, and source command are named `lofibot`. Configuration variables use the `LOFIBOT_*` prefix.
+The package, executable, and source command are named `lklbot`. Configuration variables use the `LKLBOT_*` prefix.
 
-See [installation](docs/install.md) for other providers or to migrate an existing checkout. For Feishu and iMessage, run `pnpm lofibot channels check` before `pnpm lofibot serve --imessage --feishu`. See [channel setup](docs/REAL_CHANNELS.md) for details and GitHub.
+See [installation](docs/install.md) for other providers or to migrate an existing checkout. For Feishu and iMessage, run `pnpm lklbot channels check` before `pnpm lklbot serve --imessage --feishu`. See [channel setup](docs/REAL_CHANNELS.md) for details and GitHub.
 
 For a native chat window, see the [Rune desktop client](desktop/README.md). It uses the same Agent runtime and can also render an offline preview without opening a window.
 
@@ -78,7 +78,7 @@ flowchart TD
 
 Workers report results to the Router, which owns replies and sends them through the Outbox. Scheduled triggers and channel messages enter through the same path.
 
-LofiBot reuses authorized notes across sessions and consolidates them automatically. Run `pnpm lofibot memory` to inspect indexes or `pnpm lofibot memory archive` to read historical snapshots. [Memory design](docs/ANTHROPIC_AGENT_MEMORY.md)
+lklBot reuses authorized notes across sessions and consolidates them automatically. Run `pnpm lklbot memory` to inspect indexes or `pnpm lklbot memory archive` to read historical snapshots. [Memory design](docs/ANTHROPIC_AGENT_MEMORY.md)
 
 [Architecture](docs/architecture.md) · [Module reference](docs/MODULES.md) · [Safety](docs/safety.md) · [MIT license](LICENSE)
 

@@ -9,7 +9,7 @@ import type { Ticket } from '../src/shared/types.ts'
 import { Store } from '../src/store/sqlite.ts'
 
 it('lists desktop tasks across conversations without exposing shared or non-desktop records', () => {
-  const home = mkdtempSync(join(tmpdir(), 'lofibot-desktop-tasks-'))
+  const home = mkdtempSync(join(tmpdir(), 'lklbot-desktop-tasks-'))
   const store = new Store(home)
   try {
     const destination = (thread: string) => ({ source: 'cli', thread, address: { desktop: '1' } })
@@ -59,7 +59,7 @@ it('lists desktop tasks across conversations without exposing shared or non-desk
 })
 
 it('cancels only the selected conversation task and records the owner decision once', async () => {
-  const home = mkdtempSync(join(tmpdir(), 'lofibot-desktop-stop-'))
+  const home = mkdtempSync(join(tmpdir(), 'lklbot-desktop-stop-'))
   const runtime = Runtime.create({ home, model: new MockModel(), env: {} })
   try {
     const makeTicket = (id: string, threads: string[]): Ticket => ({

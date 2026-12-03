@@ -420,7 +420,7 @@ describe('publish_feature_pr tool', () => {
   it.each(['default', 'restricted'])('resumes only the matching deferred publish in %s mode', async mode => {
     runtime = freshRuntime({
       allowMockModel: true,
-      ...(mode === 'restricted' ? { env: { LOFIBOT_TOOL_PERMISSIONS: 'restricted' } } : {}),
+      ...(mode === 'restricted' ? { env: { LKLBOT_TOOL_PERMISSIONS: 'restricted' } } : {}),
     })
     const ticketId = 'ticket-deferred-admitted'
     seedTicket(runtime, ticketId)

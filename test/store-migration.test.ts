@@ -75,7 +75,7 @@ afterEach(() => {
 })
 
 function tempHome(): string {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-store-migration-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-store-migration-'))
   homes.push(home)
   return home
 }

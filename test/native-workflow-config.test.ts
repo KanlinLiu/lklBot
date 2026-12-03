@@ -15,7 +15,7 @@ describe('owner-configured native bug-fix workflow', () => {
   }
 
   beforeEach(() => {
-    home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-workflow-config-'))
+    home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-workflow-config-'))
     file = path.join(home, 'native-bug-fix.json')
   })
   afterEach(() => fs.rmSync(home, { recursive: true, force: true }))

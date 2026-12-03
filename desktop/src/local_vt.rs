@@ -223,7 +223,7 @@ mod tests {
             let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
             let sequence = NEXT.fetch_add(1, Ordering::Relaxed);
             let dir = std::env::temp_dir()
-                .join(format!("lofibot-local-vt-{}-{stamp}-{sequence}", std::process::id()));
+                .join(format!("lklbot-local-vt-{}-{stamp}-{sequence}", std::process::id()));
             std::fs::create_dir(&dir).unwrap();
             Self(dir.canonicalize().unwrap())
         }

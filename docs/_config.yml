@@ -6,14 +6,14 @@
 # Review notes in this folder stay in the repo. They are excluded below
 # so the public site is only the short pages.
 
-title: LofiBot
-description: "LofiBot is a personal AI agent that runs locally, remembers context, handles scheduled work, and includes a native desktop app."
+title: lklBot
+description: "lklBot is a personal AI agent that runs locally, remembers context, handles scheduled work, and includes a native desktop app."
 tagline_en: "Runs locally, remembers context, and handles scheduled work."
 tagline_zh: "在本地运行，记住上下文，也能处理定时任务。"
 lang: en
-repository_url: "https://github.com/LofiSu/LofiBot"
-url: "https://lofisu.github.io"
-baseurl: "/LofiBot"
+repository_url: "https://github.com/KanlinLiu/lklBot"
+url: "https://kanlinliu.github.io"
+baseurl: "/lklBot"
 timezone: "Etc/UTC"
 encoding: "utf-8"
 

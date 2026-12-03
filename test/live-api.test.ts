@@ -35,19 +35,19 @@ describe('resolveLiveApi', () => {
   it('treats blank values as unset', () => {
     expect(resolveLiveApi({
       OPENAI_API_KEY: '   ',
-      LOFIBOT_API_BASE: '',
-      LOFIBOT_API_KEY: '\n',
-      LOFIBOT_PROVIDER: '  ',
+      LKLBOT_API_BASE: '',
+      LKLBOT_API_KEY: '\n',
+      LKLBOT_PROVIDER: '  ',
     })).toBeNull()
   })
 
   it('uses the explicit endpoint and model without borrowing a provider preset', () => {
     const live = resolveLiveApi({
-      LOFIBOT_API_BASE: 'http://127.0.0.1:9/v1',
-      LOFIBOT_API_KEY: 'test-key',
-      LOFIBOT_API_MODEL: 'chosen-model',
+      LKLBOT_API_BASE: 'http://127.0.0.1:9/v1',
+      LKLBOT_API_KEY: 'test-key',
+      LKLBOT_API_MODEL: 'chosen-model',
       OPENAI_API_KEY: 'other',
-      LOFIBOT_PROVIDER: 'openai',
+      LKLBOT_PROVIDER: 'openai',
     })
     expect(live).toEqual({
       provider: 'custom',
@@ -56,23 +56,23 @@ describe('resolveLiveApi', () => {
       model: 'chosen-model',
     })
     expect(createModelFromEnv({
-      LOFIBOT_API_BASE: 'http://127.0.0.1:9/v1',
-      LOFIBOT_API_KEY: 'test-key',
-      LOFIBOT_API_MODEL: 'chosen-model',
+      LKLBOT_API_BASE: 'http://127.0.0.1:9/v1',
+      LKLBOT_API_KEY: 'test-key',
+      LKLBOT_API_MODEL: 'chosen-model',
     })).toBeInstanceOf(HttpOpenAI)
     const required = requireLiveModelFromEnv({
-      LOFIBOT_API_BASE: 'https://api.openai.com/v1',
-      LOFIBOT_API_KEY: 'test-key',
-      LOFIBOT_API_MODEL: 'chosen-model',
+      LKLBOT_API_BASE: 'https://api.openai.com/v1',
+      LKLBOT_API_KEY: 'test-key',
+      LKLBOT_API_MODEL: 'chosen-model',
     })
     expect(required.name).toBe('HttpOpenAI')
   })
 
   it('constructs live models from a gateway without direct model settings', () => {
     const env = {
-      LOFIBOT_GATEWAY_URL: 'http://127.0.0.1:9',
-      LOFIBOT_GATEWAY_TOKEN: 'gateway-token',
-      LOFIBOT_GATEWAY_MODEL: 'auto',
+      LKLBOT_GATEWAY_URL: 'http://127.0.0.1:9',
+      LKLBOT_GATEWAY_TOKEN: 'gateway-token',
+      LKLBOT_GATEWAY_MODEL: 'auto',
     }
     const demo = demoModel(env)
     expect(requireLiveModelFromEnv(env)).toBeInstanceOf(HttpOpenAI)
@@ -82,12 +82,12 @@ describe('resolveLiveApi', () => {
 
   it('rejects a custom endpoint without a model ID', () => {
     expect(() => resolveLiveApi({
-      LOFIBOT_API_BASE: 'https://models.example/v1',
-      LOFIBOT_API_KEY: 'test-key',
-      LOFIBOT_API_MODEL: ' ',
-      LOFIBOT_PROVIDER: 'openai',
+      LKLBOT_API_BASE: 'https://models.example/v1',
+      LKLBOT_API_KEY: 'test-key',
+      LKLBOT_API_MODEL: ' ',
+      LKLBOT_PROVIDER: 'openai',
       OPENAI_API_KEY: 'provider-key',
-    })).toThrow(/Set LOFIBOT_API_MODEL/)
+    })).toThrow(/Set LKLBOT_API_MODEL/)
   })
 
   it('honors provider-specific base and model overrides', () => {
@@ -106,9 +106,9 @@ describe('resolveLiveApi', () => {
       DEEPSEEK_API_BASE: 'https://deepseek.internal/v1',
       DEEPSEEK_MODEL: 'deepseek-internal',
     })).toMatchObject({ base: 'https://deepseek.internal/v1', model: 'deepseek-internal' })
-    // A LOFIBOT_PROVIDER preset keeps its overrides too.
+    // A LKLBOT_PROVIDER preset keeps its overrides too.
     expect(resolveLiveApi({
-      LOFIBOT_PROVIDER: 'openai',
+      LKLBOT_PROVIDER: 'openai',
       OPENAI_API_KEY: 'k',
       OPENAI_API_BASE: 'https://gateway.example/v1',
     })).toMatchObject({ provider: 'openai', base: 'https://gateway.example/v1' })
@@ -116,7 +116,7 @@ describe('resolveLiveApi', () => {
     expect(resolveLiveApi({
       OPENAI_API_KEY: 'k',
       OPENAI_MODEL: 'provider-model',
-      LOFIBOT_MODEL: 'generic-model',
+      LKLBOT_MODEL: 'generic-model',
     })?.model).toBe('generic-model')
     // ANTHROPIC_BASE_URL addresses the native Messages API; using it here would
     // drop the /v1 prefix and break /chat/completions. Only the OpenAI-compatible
@@ -131,31 +131,31 @@ describe('resolveLiveApi', () => {
     })).toMatchObject({ base: 'https://anthropic-proxy.example/v1' })
   })
 
-  it('prefers LOFIBOT_API_MODEL, then LOFIBOT_MODEL', () => {
+  it('prefers LKLBOT_API_MODEL, then LKLBOT_MODEL', () => {
     expect(resolveLiveApi({
-      LOFIBOT_API_BASE: 'https://api.deepseek.com',
-      LOFIBOT_API_KEY: 'k',
-      LOFIBOT_API_MODEL: 'deepseek-v4-pro',
-      LOFIBOT_MODEL: 'ignored',
+      LKLBOT_API_BASE: 'https://api.deepseek.com',
+      LKLBOT_API_KEY: 'k',
+      LKLBOT_API_MODEL: 'deepseek-v4-pro',
+      LKLBOT_MODEL: 'ignored',
     })?.model).toBe('deepseek-v4-pro')
     expect(resolveLiveApi({
-      LOFIBOT_API_BASE: 'https://api.deepseek.com',
-      LOFIBOT_API_KEY: 'k',
-      LOFIBOT_MODEL: 'deepseek-chat',
+      LKLBOT_API_BASE: 'https://api.deepseek.com',
+      LKLBOT_API_KEY: 'k',
+      LKLBOT_MODEL: 'deepseek-chat',
     })?.model).toBe('deepseek-chat')
     expect(resolveLiveApi({
       MOONSHOT_API_KEY: 'k',
-      LOFIBOT_API_MODEL: 'kimi-k3.1-pro-highspeed',
+      LKLBOT_API_MODEL: 'kimi-k3.1-pro-highspeed',
     })?.model).toBe('kimi-k3.1-pro-highspeed')
   })
 
   it('refuses MockModel when only one of base or key is set', () => {
-    expect(() => resolveLiveApi({ LOFIBOT_API_KEY: 'k', OPENAI_API_KEY: 'other' }))
-      .toThrow(/LOFIBOT_API_KEY is set but LOFIBOT_API_BASE is missing; refusing MockModel/)
-    expect(() => resolveLiveApi({ LOFIBOT_API_BASE: 'https://api.deepseek.com' }))
-      .toThrow(/LOFIBOT_API_BASE is set but LOFIBOT_API_KEY is missing; refusing MockModel/)
-    expect(() => createModelFromEnv({ LOFIBOT_API_KEY: 'k' })).toThrow(/refusing MockModel/)
-    expect(() => demoModel({ LOFIBOT_API_BASE: 'https://api.deepseek.com' })).toThrow(/refusing MockModel/)
+    expect(() => resolveLiveApi({ LKLBOT_API_KEY: 'k', OPENAI_API_KEY: 'other' }))
+      .toThrow(/LKLBOT_API_KEY is set but LKLBOT_API_BASE is missing; refusing MockModel/)
+    expect(() => resolveLiveApi({ LKLBOT_API_BASE: 'https://api.deepseek.com' }))
+      .toThrow(/LKLBOT_API_BASE is set but LKLBOT_API_KEY is missing; refusing MockModel/)
+    expect(() => createModelFromEnv({ LKLBOT_API_KEY: 'k' })).toThrow(/refusing MockModel/)
+    expect(() => demoModel({ LKLBOT_API_BASE: 'https://api.deepseek.com' })).toThrow(/refusing MockModel/)
   })
 
   it('maps each provider key to its OpenAI-compatible base without calling the network', () => {
@@ -207,9 +207,9 @@ describe('resolveLiveApi', () => {
     })?.provider).toBe('openai')
   })
 
-  it('lets LOFIBOT_PROVIDER select a preset, including aliases', () => {
+  it('lets LKLBOT_PROVIDER select a preset, including aliases', () => {
     expect(resolveLiveApi({
-      LOFIBOT_PROVIDER: 'kimi',
+      LKLBOT_PROVIDER: 'kimi',
       OPENAI_API_KEY: 'oa',
       KIMI_API_KEY: 'kimi-key',
     })).toMatchObject({
@@ -219,27 +219,27 @@ describe('resolveLiveApi', () => {
       model: 'kimi-k3.1-pro',
     })
     expect(resolveLiveApi({
-      LOFIBOT_PROVIDER: 'Grok',
+      LKLBOT_PROVIDER: 'Grok',
       GROK_API_KEY: 'grok-key',
       OPENAI_API_KEY: 'oa',
     })?.provider).toBe('xai')
     expect(resolveLiveApi({
-      LOFIBOT_PROVIDER: 'glm',
+      LKLBOT_PROVIDER: 'glm',
       GLM_API_KEY: 'glm-key',
     })).toMatchObject({ provider: 'zhipu', base: 'https://open.bigmodel.cn/api/paas/v4' })
-    expect(resolveLiveApi({ LOFIBOT_PROVIDER: 'google', GOOGLE_API_KEY: 'g' })?.provider).toBe('gemini')
-    expect(resolveLiveApi({ LOFIBOT_PROVIDER: 'claude', ANTHROPIC_API_KEY: 'a' })?.provider).toBe('anthropic')
+    expect(resolveLiveApi({ LKLBOT_PROVIDER: 'google', GOOGLE_API_KEY: 'g' })?.provider).toBe('gemini')
+    expect(resolveLiveApi({ LKLBOT_PROVIDER: 'claude', ANTHROPIC_API_KEY: 'a' })?.provider).toBe('anthropic')
   })
 
-  it('uses the provider key before LOFIBOT_API_KEY when a preset is selected', () => {
+  it('uses the provider key before LKLBOT_API_KEY when a preset is selected', () => {
     expect(resolveLiveApi({
-      LOFIBOT_PROVIDER: 'moonshot',
+      LKLBOT_PROVIDER: 'moonshot',
       MOONSHOT_API_KEY: 'moon',
-      LOFIBOT_API_KEY: 'generic',
+      LKLBOT_API_KEY: 'generic',
     })?.apiKey).toBe('moon')
     expect(resolveLiveApi({
-      LOFIBOT_PROVIDER: 'moonshot',
-      LOFIBOT_API_KEY: 'generic',
+      LKLBOT_PROVIDER: 'moonshot',
+      LKLBOT_API_KEY: 'generic',
     })).toMatchObject({
       provider: 'moonshot',
       base: 'https://api.moonshot.cn/v1',
@@ -248,9 +248,9 @@ describe('resolveLiveApi', () => {
   })
 
   it('throws for an unknown provider, a provider with no key, and custom without a pair', () => {
-    expect(() => resolveLiveApi({ LOFIBOT_PROVIDER: 'nope', OPENAI_API_KEY: 'k' })).toThrow(/Unknown LOFIBOT_PROVIDER/)
-    expect(() => resolveLiveApi({ LOFIBOT_PROVIDER: 'zhipu' })).toThrow(/no API key/)
-    expect(() => resolveLiveApi({ LOFIBOT_PROVIDER: 'custom' })).toThrow(/LOFIBOT_PROVIDER=custom/)
+    expect(() => resolveLiveApi({ LKLBOT_PROVIDER: 'nope', OPENAI_API_KEY: 'k' })).toThrow(/Unknown LKLBOT_PROVIDER/)
+    expect(() => resolveLiveApi({ LKLBOT_PROVIDER: 'zhipu' })).toThrow(/no API key/)
+    expect(() => resolveLiveApi({ LKLBOT_PROVIDER: 'custom' })).toThrow(/LKLBOT_PROVIDER=custom/)
     expect(() => requireLiveModelFromEnv({})).toThrow(/No live model configured; refusing MockModel/)
   })
 

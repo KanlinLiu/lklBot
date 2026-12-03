@@ -152,12 +152,12 @@ describe('browser errand configuration', () => {
     const home = configHome()
     fs.writeFileSync(path.join(home, 'browser-errands.json'), '  \n')
     expect(loadBrowserErrands(home, {
-      LOFIBOT_BROWSER_ERRANDS: JSON.stringify(rawCommandConfig()),
+      LKLBOT_BROWSER_ERRANDS: JSON.stringify(rawCommandConfig()),
     })).toBeUndefined()
   })
 
   it('loads the environment seed and lets the file win', () => {
-    const seed = { LOFIBOT_BROWSER_ERRANDS: JSON.stringify(rawCommandConfig()) }
+    const seed = { LKLBOT_BROWSER_ERRANDS: JSON.stringify(rawCommandConfig()) }
     expect(loadBrowserErrands(configHome(), seed)?.allowedHosts).toEqual(['example.com', '*.example.org'])
 
     const home = configHome()
@@ -374,7 +374,7 @@ describe('browser URL allowlist', () => {
 })
 
 describe('command browser driver', () => {
-  it('sends the lofibot protocol envelope and keeps the worker session stable', async () => {
+  it('sends the lklbot protocol envelope and keeps the worker session stable', async () => {
     const errands = commandErrands()
     cleanups.push(() => errands.killAll())
     const config = enabled()
@@ -578,7 +578,7 @@ describe('remote (http) browser driver', () => {
     expect(result).toMatchObject({ action: 'navigate', url: 'https://example.com/page', title: 'Remote' })
     expect(authorization).toBe('Bearer secret-token')
     expect(body).toMatchObject({
-      protocol: 'lofibot-browser-errand/v1',
+      protocol: 'lklbot-browser-errand/v1',
       action: 'navigate',
       session: 'worker_http',
       url: 'https://example.com/page',

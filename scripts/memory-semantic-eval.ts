@@ -9,7 +9,7 @@ import { MemoryNotes } from '../src/memory/notes.ts'
 import { Store } from '../src/store/sqlite.ts'
 const provider = embeddingFromEnv()
 assert.ok(provider.prepare, 'Configure a learned HTTP embedding provider; hashed vectors cannot satisfy this benchmark')
-const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-semantic-quality-'))
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-semantic-quality-'))
 let store = new Store(home)
 const redact = (text: string) => text
 const documents = [
@@ -57,10 +57,10 @@ try {
   notes.execute(scope, { command: 'delete', path: '/memories/access.md' })
   await notes.prepareIndex(scope, queries[3]![1]!)
   assert.ok(!notes.readIndex(scope, queries[3]![1]!)?.includes('access.md'))
-  const report = { model: process.env.LOFIBOT_EMBEDDING_MODEL, fixture: '6 synthetic paraphrase/cross-language queries over 6 notes',
+  const report = { model: process.env.LKLBOT_EMBEDDING_MODEL, fixture: '6 synthetic paraphrase/cross-language queries over 6 notes',
     results, top1Accuracy: correct / queries.length,
     hashedTop1Accuracy: results.filter(result => result.hashedPrediction === result.expected).length / queries.length,
     restartAndDeletionPassed: true, timestamp: new Date().toISOString() }
-  if (process.env.LOFIBOT_QUALITY_REPORT) fs.writeFileSync(process.env.LOFIBOT_QUALITY_REPORT, JSON.stringify(report, null, 2) + '\n')
+  if (process.env.LKLBOT_QUALITY_REPORT) fs.writeFileSync(process.env.LKLBOT_QUALITY_REPORT, JSON.stringify(report, null, 2) + '\n')
   process.stdout.write(JSON.stringify(report, null, 2) + '\n')
 } finally { if (store.isOpen) store.close(); fs.rmSync(home, { recursive: true, force: true }) }

@@ -16,9 +16,9 @@ function detectLive(): boolean {
   }
 }
 
-const forceOffline = process.env.LOFIBOT_ALLOW_MOCK_FIXTURE === '1' || process.env.CI === 'true'
+const forceOffline = process.env.LKLBOT_ALLOW_MOCK_FIXTURE === '1' || process.env.CI === 'true'
 const hasLive = !forceOffline && detectLive()
-const logDir = '/tmp/lofibot-live-e2e-logs'
+const logDir = '/tmp/lklbot-live-e2e-logs'
 fs.mkdirSync(logDir, { recursive: true })
 
 function writeLog(name: string, body: string): void {
@@ -45,7 +45,7 @@ describe.skipIf(!hasLive)('live model E2E', () => {
     const status = runtime.ingest(imTrigger({
       id: 'e2e_dialog',
       thread: 'topic/e2e-dialog',
-      text: '@lofibot please acknowledge the checkout login timeout bug in one short sentence',
+      text: '@lklbot please acknowledge the checkout login timeout bug in one short sentence',
       actor: 'alex',
     }))
     expect(status).toBe('stored')
@@ -67,7 +67,7 @@ describe.skipIf(!hasLive)('live model E2E', () => {
     runtime.ingest(imTrigger({
       id: 'e2e_tools',
       thread: 'topic/e2e-tools',
-      text: '@lofibot investigate login timeout: use tools if needed, then report. Prefer list_tasks or start_job.',
+      text: '@lklbot investigate login timeout: use tools if needed, then report. Prefer list_tasks or start_job.',
       actor: 'alex',
     }))
     await settleWithDeadline(runtime, 45_000)
@@ -84,13 +84,13 @@ describe.skipIf(!hasLive)('live model E2E', () => {
     expect(runtime.ingest(imTrigger({
       id: 'e2e_sub_1',
       thread: 'topic/e2e-sub',
-      text: '@lofibot please fix the login timeout on checkout',
+      text: '@lklbot please fix the login timeout on checkout',
       actor: 'alex',
     }))).toBe('stored')
     expect(runtime.ingest(imTrigger({
       id: 'e2e_sub_2',
       thread: 'topic/e2e-sub',
-      text: '@lofibot login still 500, the timeout is back',
+      text: '@lklbot login still 500, the timeout is back',
       actor: 'alex',
     }))).toBe('stored')
     await settleWithDeadline(runtime, 45_000)

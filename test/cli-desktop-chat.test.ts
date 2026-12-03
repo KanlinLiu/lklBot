@@ -16,17 +16,17 @@ import { Store } from '../src/store/sqlite.ts'
 
 describe('desktop chat bridge', () => {
   it('reports missing model configuration without accepting chat input or creating state', () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-desktop-no-model-'))
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-desktop-no-model-'))
     try {
       const result = spawnSync(process.execPath, ['--import', 'tsx', 'src/cli/main.ts', 'desktop-bridge'], {
         encoding: 'utf8',
         input: '{"text":"Please investigate a local note"}\n',
-        env: { PATH: process.env.PATH, NODE_NO_WARNINGS: '1', LOFIBOT_HOME: home },
+        env: { PATH: process.env.PATH, NODE_NO_WARNINGS: '1', LKLBOT_HOME: home },
         timeout: 10_000,
       })
       expect(result.error).toBeUndefined()
       const events = result.stdout.trim().split('\n').map(line => JSON.parse(line))
-      expect(events).toEqual([{ type: 'error', text: expect.stringContaining('lofibot setup') }])
+      expect(events).toEqual([{ type: 'error', text: expect.stringContaining('lklbot setup') }])
       expect(fs.readdirSync(home)).toEqual([])
     } finally {
       fs.rmSync(home, { recursive: true, force: true })
@@ -34,10 +34,10 @@ describe('desktop chat bridge', () => {
   })
 
   it.each(['match', 'disconnect', 'unexpected text'])('streams only the approved desktop reply (%s)', async scenario => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-desktop-stream-'))
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-desktop-stream-'))
     const frames: { type: string; text: string; previewId?: string }[] = []
     const controller = new AbortController()
-    const final = 'The investigation is complete and the final result is ready to review in LofiBot.'
+    const final = 'The investigation is complete and the final result is ready to review in lklBot.'
     const model = Object.assign(new MockModel(), {
       async complete(request: Parameters<MockModel['complete']>[0]) {
         const reply = await MockModel.prototype.complete.call(this, request)
@@ -77,7 +77,7 @@ describe('desktop chat bridge', () => {
   })
 
   it('returns one durable receipt when a desktop send is retried before history is available', async () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-desktop-request-retry-'))
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-desktop-request-retry-'))
     const runtime = Runtime.create({ home, model: new MockModel(), env: {} })
     const clientRequestId = '0ab9061f-40c3-4be7-b52c-ea4c18eaf166'
     const frames: { type: string; text: string }[] = []
@@ -318,10 +318,10 @@ describe('desktop chat bridge', () => {
       const run = async (conversation: string, text: string, requestId?: string): Promise<unknown> => {
         const child = spawn(process.execPath, ['--import', 'tsx', 'src/cli/main.ts', 'desktop-bridge'], {
           env: {
-            PATH: process.env.PATH, NODE_NO_WARNINGS: '1', LOFIBOT_HOME: home,
-            LOFIBOT_API_BASE: 'http://127.0.0.1:' + address.port + '/v1',
-            LOFIBOT_API_KEY: 'fixture-secret-token', LOFIBOT_API_MODEL: 'desktop-fixture-model',
-            LOFIBOT_AUTO_DREAM: '0', LOFIBOT_DESKTOP_CONVERSATION: conversation,
+            PATH: process.env.PATH, NODE_NO_WARNINGS: '1', LKLBOT_HOME: home,
+            LKLBOT_API_BASE: 'http://127.0.0.1:' + address.port + '/v1',
+            LKLBOT_API_KEY: 'fixture-secret-token', LKLBOT_API_MODEL: 'desktop-fixture-model',
+            LKLBOT_AUTO_DREAM: '0', LKLBOT_DESKTOP_CONVERSATION: conversation,
           },
           timeout: 10_000,
         })
@@ -370,8 +370,8 @@ describe('desktop chat bridge', () => {
       env: {
         PATH: process.env.PATH,
         NODE_NO_WARNINGS: '1',
-        LOFIBOT_HOME: home,
-        LOFIBOT_ALLOW_MOCK_FIXTURE: '1',
+        LKLBOT_HOME: home,
+        LKLBOT_ALLOW_MOCK_FIXTURE: '1',
       },
       timeout: 10_000,
     })
@@ -408,8 +408,8 @@ describe('desktop chat bridge', () => {
         env: {
           PATH: process.env.PATH,
           NODE_NO_WARNINGS: '1',
-          LOFIBOT_HOME: home,
-          LOFIBOT_ALLOW_MOCK_FIXTURE: '1',
+          LKLBOT_HOME: home,
+          LKLBOT_ALLOW_MOCK_FIXTURE: '1',
         },
         timeout: 30_000,
       })
@@ -451,7 +451,7 @@ describe('desktop chat bridge', () => {
 })
 
 it('queues CLI chat beside a live owner run without writing a startup recovery boundary', () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-chat-owner-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-chat-owner-'))
   const store = new Store(home)
   try {
     const now = Date.now()
@@ -460,7 +460,7 @@ it('queues CLI chat beside a live owner run without writing a startup recovery b
     })
     const active = store.claimInboxRun('owner', now, 1)!
     const result = spawnSync(process.execPath, ['--import', 'tsx', 'src/cli/main.ts', 'chat', 'Check the release'], {
-      env: { ...process.env, LOFIBOT_HOME: home, LOFIBOT_API_BASE: '', LOFIBOT_API_KEY: '', LOFIBOT_PROVIDER: '' },
+      env: { ...process.env, LKLBOT_HOME: home, LKLBOT_API_BASE: '', LKLBOT_API_KEY: '', LKLBOT_PROVIDER: '' },
       encoding: 'utf8',
       timeout: 10_000,
     })
@@ -476,16 +476,16 @@ it('queues CLI chat beside a live owner run without writing a startup recovery b
 })
 
 it('rejects a selected folder that is not a Git checkout root without creating Agent state', () => {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-desktop-project-'))
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-desktop-project-'))
   try {
     const home = path.join(temp, 'state')
     const result = spawnSync(process.execPath, ['--import', 'tsx', 'src/cli/main.ts', 'desktop-bridge'], {
       encoding: 'utf8',
       env: {
         PATH: process.env.PATH,
-        LOFIBOT_HOME: home,
-        LOFIBOT_ALLOW_MOCK_FIXTURE: '1',
-        LOFIBOT_DESKTOP_PROJECT_ROOT: fs.realpathSync(temp),
+        LKLBOT_HOME: home,
+        LKLBOT_ALLOW_MOCK_FIXTURE: '1',
+        LKLBOT_DESKTOP_PROJECT_ROOT: fs.realpathSync(temp),
       },
       timeout: 15_000,
     })
@@ -501,7 +501,7 @@ it('rejects a selected folder that is not a Git checkout root without creating A
 })
 
 it.each([false, true])('seeds the selected Git checkout even when another runtime drains the task (deferred=%s)', async deferred => {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-desktop-project-'))
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-desktop-project-'))
   try {
     const checkout = path.join(temp, 'project with trailing space ')
     fs.mkdirSync(checkout)
@@ -511,7 +511,7 @@ it.each([false, true])('seeds the selected Git checkout even when another runtim
     git('init', '-q')
     fs.writeFileSync(path.join(project, 'desktop-project-marker.txt'), 'selected checkout')
     git('add', 'desktop-project-marker.txt')
-    git('-c', 'user.name=LofiBot Fixture', '-c', 'user.email=fixture@example.test',
+    git('-c', 'user.name=lklBot Fixture', '-c', 'user.email=fixture@example.test',
       '-c', 'commit.gpgsign=false', 'commit', '-qm', 'fixture')
 
     const store = new Store(home)
@@ -527,9 +527,9 @@ it.each([false, true])('seeds the selected Git checkout even when another runtim
       input: JSON.stringify({ text: 'Please investigate and write a note' }) + '\n',
       env: {
         PATH: process.env.PATH,
-        LOFIBOT_HOME: home,
-        LOFIBOT_ALLOW_MOCK_FIXTURE: '1',
-        LOFIBOT_DESKTOP_PROJECT_ROOT: project,
+        LKLBOT_HOME: home,
+        LKLBOT_ALLOW_MOCK_FIXTURE: '1',
+        LKLBOT_DESKTOP_PROJECT_ROOT: project,
       },
       timeout: 42_000,
     })
@@ -541,7 +541,7 @@ it.each([false, true])('seeds the selected Git checkout even when another runtim
         model: new MockModel(),
         jobDelayMs: 20,
         meshCapacity: 1,
-        env: { ...process.env, LOFIBOT_MESH_REQUIRED_CAPABILITIES: '' },
+        env: { ...process.env, LKLBOT_MESH_REQUIRED_CAPABILITIES: '' },
       })
       try {
         resident.placement.registerRemoteNode({
@@ -582,15 +582,15 @@ it.each([false, true])('seeds the selected Git checkout even when another runtim
 }, 55_000)
 
 it('negotiates the desktop protocol and rejects an unknown version before creating state', () => {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-desktop-protocol-'))
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-desktop-protocol-'))
   try {
     const home = path.join(temp, 'state')
     const run = (version: string) => spawnSync(process.execPath, ['--import', 'tsx', 'src/cli/main.ts', 'desktop-bridge'], {
       encoding: 'utf8',
       input: '',
       env: {
-        PATH: process.env.PATH, LOFIBOT_HOME: home, LOFIBOT_ALLOW_MOCK_FIXTURE: '1',
-        LOFIBOT_DESKTOP_PROTOCOL: version,
+        PATH: process.env.PATH, LKLBOT_HOME: home, LKLBOT_ALLOW_MOCK_FIXTURE: '1',
+        LKLBOT_DESKTOP_PROTOCOL: version,
       },
       timeout: 15_000,
     })
@@ -613,7 +613,7 @@ it('negotiates the desktop protocol and rejects an unknown version before creati
 })
 
 it('reads a scoped cancel control while a chat turn is waiting for the owner inbox', async () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-desktop-control-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-desktop-control-'))
   const store = new Store(home)
   const now = Date.now()
   store.appendInboxEvent({
@@ -633,8 +633,8 @@ it('reads a scoped cancel control while a chat turn is waiting for the owner inb
   })
   const child = spawn(process.execPath, ['--import', 'tsx', 'src/cli/main.ts', 'desktop-bridge'], {
     env: {
-      PATH: process.env.PATH, LOFIBOT_HOME: home, LOFIBOT_ALLOW_MOCK_FIXTURE: '1',
-      LOFIBOT_DESKTOP_PROTOCOL: '1',
+      PATH: process.env.PATH, LKLBOT_HOME: home, LKLBOT_ALLOW_MOCK_FIXTURE: '1',
+      LKLBOT_DESKTOP_PROTOCOL: '1',
     },
     timeout: 15_000,
   })

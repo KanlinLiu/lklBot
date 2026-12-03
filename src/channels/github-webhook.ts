@@ -30,31 +30,31 @@ export interface GithubWebhookConfig {
 }
 
 export function resolveGithubWebhookConfig(env: NodeJS.ProcessEnv = process.env): GithubWebhookConfig | undefined {
-  const rawPort = env.LOFIBOT_GITHUB_WEBHOOK_PORT
+  const rawPort = env.LKLBOT_GITHUB_WEBHOOK_PORT
   if (rawPort === undefined) return undefined
   const port = Number(rawPort)
   if (!/^\d+$/.test(rawPort) || !Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error('LOFIBOT_GITHUB_WEBHOOK_PORT must be a port from 1 to 65535')
+    throw new Error('LKLBOT_GITHUB_WEBHOOK_PORT must be a port from 1 to 65535')
   }
-  const repo = env.LOFIBOT_GH_REPO?.trim()
+  const repo = env.LKLBOT_GH_REPO?.trim()
   if (!repo || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
-    throw new Error('LOFIBOT_GH_REPO must explicitly identify the webhook repository as owner/name')
+    throw new Error('LKLBOT_GH_REPO must explicitly identify the webhook repository as owner/name')
   }
-  const secret = env.LOFIBOT_GITHUB_WEBHOOK_SECRET
+  const secret = env.LKLBOT_GITHUB_WEBHOOK_SECRET
   if (!secret || Buffer.byteLength(secret) < 32 || !secret.trim()) {
-    throw new Error('LOFIBOT_GITHUB_WEBHOOK_SECRET must be at least 32 bytes')
+    throw new Error('LKLBOT_GITHUB_WEBHOOK_SECRET must be at least 32 bytes')
   }
-  const senderLogin = env.LOFIBOT_GITHUB_OUTBOX_LOGIN?.trim().toLowerCase()
+  const senderLogin = env.LKLBOT_GITHUB_OUTBOX_LOGIN?.trim().toLowerCase()
   if (!senderLogin || !GH_LOGIN.test(senderLogin)) {
-    throw new Error('LOFIBOT_GITHUB_OUTBOX_LOGIN must match the GitHub account that sends replies')
+    throw new Error('LKLBOT_GITHUB_OUTBOX_LOGIN must match the GitHub account that sends replies')
   }
-  const token = env.LOFIBOT_GITHUB_OUTBOX_TOKEN
+  const token = env.LKLBOT_GITHUB_OUTBOX_TOKEN
   if (!token || !/^github_pat_[a-zA-Z0-9_]+$/.test(token)) {
-    throw new Error('LOFIBOT_GITHUB_OUTBOX_TOKEN must supply a dedicated fine-grained GitHub token')
+    throw new Error('LKLBOT_GITHUB_OUTBOX_TOKEN must supply a dedicated fine-grained GitHub token')
   }
-  const allowedActors = new Set(env.LOFIBOT_GITHUB_WEBHOOK_ACTORS?.split(',').map(actor => actor.trim().toLowerCase()))
+  const allowedActors = new Set(env.LKLBOT_GITHUB_WEBHOOK_ACTORS?.split(',').map(actor => actor.trim().toLowerCase()))
   if (!allowedActors.size || [...allowedActors].some(actor => !GH_LOGIN.test(actor) || actor === senderLogin)) {
-    throw new Error('LOFIBOT_GITHUB_WEBHOOK_ACTORS must list trusted GitHub logins other than the reply account')
+    throw new Error('LKLBOT_GITHUB_WEBHOOK_ACTORS must list trusted GitHub logins other than the reply account')
   }
   return { port, repo: parseRepo(repo.toLowerCase()), secret, senderLogin, token, allowedActors }
 }
@@ -145,7 +145,7 @@ export async function createGithubWebhookOutboxAdapter(
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
         'X-GitHub-Api-Version': '2022-11-28',
-        'User-Agent': 'lofibot-github-webhook',
+        'User-Agent': 'lklbot-github-webhook',
       },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       redirect: 'error',

@@ -3,15 +3,15 @@
  *
  * `resolveLiveApi` never calls the network. HttpOpenAI appends `/chat/completions`
  * and sends `Authorization: Bearer`. Scan order is the priority when several keys
- * are set and `LOFIBOT_PROVIDER` is unset.
+ * are set and `LKLBOT_PROVIDER` is unset.
  *
- * Native transport requires `LOFIBOT_PROVIDER=anthropic-native`. For other
+ * Native transport requires `LKLBOT_PROVIDER=anthropic-native`. For other
  * providers, a direct base URL and key take precedence over built-in presets
  * and require an explicit model ID.
  * Provider-specific overrides (`OPENAI_BASE_URL`, `DEEPSEEK_API_BASE`,
  * `OPENROUTER_MODEL`, ...) are honored for both selected and auto-detected
- * presets, below the generic `LOFIBOT_*` variables.
- * A Base without a Key, or a Key without a Base (and without `LOFIBOT_PROVIDER`),
+ * presets, below the generic `LKLBOT_*` variables.
+ * A Base without a Key, or a Key without a Base (and without `LKLBOT_PROVIDER`),
  * throws. Callers must not turn that into MockModel.
  */
 
@@ -23,7 +23,7 @@ export interface ProviderPreset {
   keyEnv: readonly string[]
   /** Provider-specific base overrides, checked before `base`. */
   baseEnv: readonly string[]
-  /** Provider-specific model overrides, below LOFIBOT_API_MODEL / LOFIBOT_MODEL. */
+  /** Provider-specific model overrides, below LKLBOT_API_MODEL / LKLBOT_MODEL. */
   modelEnv: readonly string[]
   aliases: readonly string[]
 }
@@ -37,7 +37,7 @@ export interface LiveApi {
   model: string
 }
 
-/** Documented chat models. `LOFIBOT_API_MODEL` or `LOFIBOT_MODEL` overrides them. */
+/** Documented chat models. `LKLBOT_API_MODEL` or `LKLBOT_MODEL` overrides them. */
 export const PROVIDER_PRESETS: readonly ProviderPreset[] = [
   {
     id: 'deepseek',
@@ -131,7 +131,7 @@ function readEnv(env: NodeJS.ProcessEnv, name: string): string | undefined {
 }
 
 function modelName(env: NodeJS.ProcessEnv, fallback: string, overrides: readonly string[] = []): string {
-  for (const name of ['LOFIBOT_API_MODEL', 'LOFIBOT_MODEL', ...overrides]) {
+  for (const name of ['LKLBOT_API_MODEL', 'LKLBOT_MODEL', ...overrides]) {
     const value = readEnv(env, name)
     if (value) return value
   }
@@ -176,13 +176,13 @@ function knownProviders(): string {
  * Throws on a partial explicit config so callers cannot fall through to MockModel.
  */
 export function resolveLiveApi(env: NodeJS.ProcessEnv = process.env): LiveApi | null {
-  const base = readEnv(env, 'LOFIBOT_API_BASE')
-  const key = readEnv(env, 'LOFIBOT_API_KEY')
-  const providerName = readEnv(env, 'LOFIBOT_PROVIDER')?.toLowerCase()
+  const base = readEnv(env, 'LKLBOT_API_BASE')
+  const key = readEnv(env, 'LKLBOT_API_KEY')
+  const providerName = readEnv(env, 'LKLBOT_PROVIDER')?.toLowerCase()
 
   if (providerName === 'anthropic-native') {
     const apiKey = key || readEnv(env, 'ANTHROPIC_API_KEY')
-    if (!apiKey) throw new Error('LOFIBOT_PROVIDER=anthropic-native requires ANTHROPIC_API_KEY or LOFIBOT_API_KEY.')
+    if (!apiKey) throw new Error('LKLBOT_PROVIDER=anthropic-native requires ANTHROPIC_API_KEY or LKLBOT_API_KEY.')
     return {
       provider: providerName,
       protocol: 'anthropic-messages',
@@ -194,9 +194,9 @@ export function resolveLiveApi(env: NodeJS.ProcessEnv = process.env): LiveApi | 
   }
 
   if (base && key) {
-    const model = readEnv(env, 'LOFIBOT_API_MODEL') ?? readEnv(env, 'LOFIBOT_MODEL')
+    const model = readEnv(env, 'LKLBOT_API_MODEL') ?? readEnv(env, 'LKLBOT_MODEL')
     if (!model) {
-      throw new Error('Set LOFIBOT_API_MODEL to the model ID for this endpoint; refusing MockModel.')
+      throw new Error('Set LKLBOT_API_MODEL to the model ID for this endpoint; refusing MockModel.')
     }
     return {
       provider: 'custom',
@@ -206,23 +206,23 @@ export function resolveLiveApi(env: NodeJS.ProcessEnv = process.env): LiveApi | 
     }
   }
   if (base && !key) {
-    throw new Error('LOFIBOT_API_BASE is set but LOFIBOT_API_KEY is missing; refusing MockModel.')
+    throw new Error('LKLBOT_API_BASE is set but LKLBOT_API_KEY is missing; refusing MockModel.')
   }
   if (key && !base && !providerName) {
-    throw new Error('LOFIBOT_API_KEY is set but LOFIBOT_API_BASE is missing; refusing MockModel.')
+    throw new Error('LKLBOT_API_KEY is set but LKLBOT_API_BASE is missing; refusing MockModel.')
   }
   if (providerName) {
     if (providerName === 'custom') {
-      throw new Error('LOFIBOT_PROVIDER=custom needs LOFIBOT_API_BASE, LOFIBOT_API_KEY and LOFIBOT_API_MODEL; refusing MockModel.')
+      throw new Error('LKLBOT_PROVIDER=custom needs LKLBOT_API_BASE, LKLBOT_API_KEY and LKLBOT_API_MODEL; refusing MockModel.')
     }
     const preset = findProviderPreset(providerName)
     if (!preset) {
-      throw new Error(`Unknown LOFIBOT_PROVIDER "${providerName.slice(0, 64)}". Known: ${knownProviders()}.`)
+      throw new Error(`Unknown LKLBOT_PROVIDER "${providerName.slice(0, 64)}". Known: ${knownProviders()}.`)
     }
     const apiKey = presetKey(env, preset) || key
     if (!apiKey) {
       throw new Error(
-        `LOFIBOT_PROVIDER=${preset.id} has no API key (${preset.keyEnv.join(', ')}, or LOFIBOT_API_KEY); refusing MockModel.`,
+        `LKLBOT_PROVIDER=${preset.id} has no API key (${preset.keyEnv.join(', ')}, or LKLBOT_API_KEY); refusing MockModel.`,
       )
     }
     return {

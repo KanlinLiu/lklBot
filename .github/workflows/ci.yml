@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/**']
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review, edited]
@@ -65,7 +65,7 @@ jobs:
 
       - name: Format check
         env:
-          LOFIBOT_FORMAT_BASE: origin/${{ github.base_ref || 'main' }}
+          LKLBOT_FORMAT_BASE: origin/${{ github.base_ref || 'main' }}
         run: pnpm format:check
 
       - name: Typecheck
@@ -75,10 +75,10 @@ jobs:
         # Offline tests use local fixtures.
         env:
           CI: "true"
-          LOFIBOT_ALLOW_MOCK_FIXTURE: "1"
-          LOFIBOT_API_BASE: ""
-          LOFIBOT_API_KEY: ""
-          LOFIBOT_PROVIDER: ""
+          LKLBOT_ALLOW_MOCK_FIXTURE: "1"
+          LKLBOT_API_BASE: ""
+          LKLBOT_API_KEY: ""
+          LKLBOT_PROVIDER: ""
           DEEPSEEK_API_KEY: ""
           OPENAI_API_KEY: ""
           OPENROUTER_API_KEY: ""
@@ -98,10 +98,10 @@ jobs:
         # the measured baseline is recorded in docs/ROADMAP.md P2-5.
         env:
           CI: "true"
-          LOFIBOT_ALLOW_MOCK_FIXTURE: "1"
-          LOFIBOT_API_BASE: ""
-          LOFIBOT_API_KEY: ""
-          LOFIBOT_PROVIDER: ""
+          LKLBOT_ALLOW_MOCK_FIXTURE: "1"
+          LKLBOT_API_BASE: ""
+          LKLBOT_API_KEY: ""
+          LKLBOT_PROVIDER: ""
           DEEPSEEK_API_KEY: ""
           OPENAI_API_KEY: ""
           OPENROUTER_API_KEY: ""
@@ -119,11 +119,11 @@ jobs:
       - name: Detect live model configuration
         id: live_key
         env:
-          LOFIBOT_API_BASE: ${{ vars.LOFIBOT_API_BASE }}
-          LOFIBOT_API_MODEL: ${{ vars.LOFIBOT_API_MODEL }}
-          LOFIBOT_API_KEY: ${{ secrets.LOFIBOT_API_KEY }}
+          LKLBOT_API_BASE: ${{ vars.LKLBOT_API_BASE }}
+          LKLBOT_API_MODEL: ${{ vars.LKLBOT_API_MODEL }}
+          LKLBOT_API_KEY: ${{ secrets.LKLBOT_API_KEY }}
         run: |
-          if [ -n "$LOFIBOT_API_BASE" ] && [ -n "$LOFIBOT_API_MODEL" ] && [ -n "$LOFIBOT_API_KEY" ]; then
+          if [ -n "$LKLBOT_API_BASE" ] && [ -n "$LKLBOT_API_MODEL" ] && [ -n "$LKLBOT_API_KEY" ]; then
             echo "present=true" >> "$GITHUB_OUTPUT"
           else
             echo "present=false" >> "$GITHUB_OUTPUT"
@@ -158,13 +158,13 @@ jobs:
 
       - name: Live demo
         env:
-          LOFIBOT_API_BASE: ${{ vars.LOFIBOT_API_BASE }}
-          LOFIBOT_API_KEY: ${{ secrets.LOFIBOT_API_KEY }}
-          LOFIBOT_API_MODEL: ${{ vars.LOFIBOT_API_MODEL }}
+          LKLBOT_API_BASE: ${{ vars.LKLBOT_API_BASE }}
+          LKLBOT_API_KEY: ${{ secrets.LKLBOT_API_KEY }}
+          LKLBOT_API_MODEL: ${{ vars.LKLBOT_API_MODEL }}
         run: |
           set -o pipefail
-          if [ -z "$LOFIBOT_API_KEY" ]; then
-            echo "::error::Live demo requires LOFIBOT_API_KEY; refusing MockModel."
+          if [ -z "$LKLBOT_API_KEY" ]; then
+            echo "::error::Live demo requires LKLBOT_API_KEY; refusing MockModel."
             exit 1
           fi
           # Offline fixture baseline. Real-channel acceptance is `pnpm demo`

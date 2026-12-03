@@ -17,7 +17,7 @@ function git(cwd: string, ...args: string[]) {
 }
 
 function fixture() {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-candidate-test-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-candidate-test-'))
   roots.push(root)
   const source = path.join(root, 'source')
   const checkout = path.join(root, 'implementation')

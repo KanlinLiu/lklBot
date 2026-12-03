@@ -17,7 +17,7 @@ it('exports Phoenix-compatible OTLP HTTP protobuf to the configured local receiv
   await once(server, 'listening')
   const address = server.address()
   if (!address || typeof address === 'string') throw new Error('missing receiver address')
-  const tracing = createAgentTracing({ LOFIBOT_TRACE_ENABLED: '1', LOFIBOT_TRACE_ENDPOINT: `http://127.0.0.1:${address.port}/v1/traces` }, text => text.replaceAll('wire-secret', '[redacted]'))!
+  const tracing = createAgentTracing({ LKLBOT_TRACE_ENABLED: '1', LKLBOT_TRACE_ENDPOINT: `http://127.0.0.1:${address.port}/v1/traces` }, text => text.replaceAll('wire-secret', '[redacted]'))!
   try {
     await tracing.run('model.complete', 'LLM', {}, { content: 'wire-secret' }, async () => ({ text: 'done' }))
     await tracing.flush()

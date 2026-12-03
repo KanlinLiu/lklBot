@@ -7,7 +7,7 @@ const LIFETIME_MS = 30_000
 const RESIDENT_PREVIEW_WAIT_MS = 120_000
 const MAX_TEXT_BYTES = 2 * 1024 * 1024
 const MAX_FRAME_BYTES = MAX_TEXT_BYTES * 2
-const SOCKET_PATH = /^\/tmp\/lofibot-preview-[A-Za-z0-9]{6}\/stream$/
+const SOCKET_PATH = /^\/tmp\/lklbot-preview-[A-Za-z0-9]{6}\/stream$/
 
 export interface DesktopPreviewIdentity {
   session: string
@@ -77,7 +77,7 @@ export async function receiveResidentPreview(
   if (!process.getuid || signal.aborted) return
   let dir: string
   try {
-    dir = mkdtempSync('/tmp/lofibot-preview-')
+    dir = mkdtempSync('/tmp/lklbot-preview-')
   } catch {
     return
   }

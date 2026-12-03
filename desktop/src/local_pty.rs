@@ -59,7 +59,7 @@ impl LocalPty {
         let (finished, done) = mpsc::channel();
         let closing = Arc::new(AtomicBool::new(false));
         let cancelled = closing.clone();
-        std::thread::Builder::new().name("lofibot-local-pty".into()).spawn(move || {
+        std::thread::Builder::new().name("lklbot-local-pty".into()).spawn(move || {
             if !cancelled.load(Ordering::Acquire)
                 && let Err(error) = run(&cwd, size, command, &pending, &output, &cancelled, &wake)
             {
@@ -275,7 +275,7 @@ mod tests {
         fn new() -> Self {
             let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
             let sequence = NEXT_FIXTURE.fetch_add(1, Ordering::Relaxed);
-            let root = std::env::temp_dir().join(format!("lofibot-pty-{}-{stamp}-{sequence}", std::process::id()));
+            let root = std::env::temp_dir().join(format!("lklbot-pty-{}-{stamp}-{sequence}", std::process::id()));
             std::fs::create_dir(&root).unwrap();
             Self(root.canonicalize().unwrap())
         }

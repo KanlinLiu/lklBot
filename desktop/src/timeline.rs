@@ -20,7 +20,7 @@ impl Default for Timeline {
     fn default() -> Self {
         Self {
             transcript: Transcript {
-                session: std::env::var("LOFIBOT_DESKTOP_CONVERSATION")
+                session: std::env::var("LKLBOT_DESKTOP_CONVERSATION")
                     .unwrap_or_else(|_| "local".into()),
                 messages: Vec::new(),
             },

@@ -25,7 +25,7 @@ const model: Model = diagnostics ? {
     }
   },
 } : provider
-const home = mkdtempSync(path.join(os.tmpdir(), 'lofibot-wiki-live-'))
+const home = mkdtempSync(path.join(os.tmpdir(), 'lklbot-wiki-live-'))
 let store = new Store(home)
 const session = { sessionId: 'worker_wiki-source', role: 'worker' as const, ticketId: 'wiki-source' }
 const at = new Date(0).toISOString()
@@ -88,7 +88,7 @@ try {
   })()
 
   const pass = linkedTopics.length >= 2 && promoted.length >= 2 && tracedSources > 0 && isolated && reviewed && restored
-  console.log(JSON.stringify({ provider: model.name, configuredModel: process.env.LOFIBOT_API_MODEL, paths: topics.map(topic => topic.path),
+  console.log(JSON.stringify({ provider: model.name, configuredModel: process.env.LKLBOT_API_MODEL, paths: topics.map(topic => topic.path),
     linkedTopics: linkedTopics.length, promoted: promoted.length, indexChars: index.length, tracedSources, isolated, reviewed, restored, pass }))
   if (!pass) process.exitCode = 1
 } finally {

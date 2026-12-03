@@ -34,7 +34,7 @@ impl FileBrowser {
     pub(crate) fn start(root: PathBuf, waker: Waker) -> io::Result<Self> {
         let (send, commands) = mpsc::channel();
         let (replies, receive) = mpsc::channel();
-        std::thread::Builder::new().name("lofibot-project-files".into()).spawn(move || {
+        std::thread::Builder::new().name("lklbot-project-files".into()).spawn(move || {
             let files = ProjectFiles::open(&root);
             let mut folder = None;
             for command in commands {

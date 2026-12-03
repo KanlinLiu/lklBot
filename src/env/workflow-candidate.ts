@@ -99,7 +99,7 @@ export function createWorkflowCandidateStore(options: WorkflowCandidateOptions) 
       throw new Error('candidate requires an independent implementation repository without object alternates')
     }
     const tempRoot = process.platform === 'linux' ? '/var/tmp' : os.tmpdir()
-    const scratch = await fs.promises.mkdtemp(path.join(fs.realpathSync(tempRoot), 'lofibot-candidate-'))
+    const scratch = await fs.promises.mkdtemp(path.join(fs.realpathSync(tempRoot), 'lklbot-candidate-'))
     try {
       if (await readImplementationHead(gitDirectory, scratch, signal) !== candidate) {
         throw new Error('candidate must match the implementation checkout HEAD')

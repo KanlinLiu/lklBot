@@ -13,7 +13,7 @@ import { ScriptedModel } from './scripted-model.ts'
 
 const homes: string[] = []
 const runtimes: Runtime[] = []
-const restrictedEnv = { LOFIBOT_TOOL_PERMISSIONS: 'restricted' }
+const restrictedEnv = { LKLBOT_TOOL_PERMISSIONS: 'restricted' }
 const model = new ScriptedModel(() => ({ text: 'Done' }))
 const worker = { role: 'worker' as const, sessionId: 'worker_ticket_1', ticketId: 'ticket_1' }
 const router = { role: 'router' as const, sessionId: 'router:thread:fixture' }
@@ -77,7 +77,7 @@ describe('restricted tool permissions', () => {
   })
 
   it('refuses remote configuration before opening state and rejects late registration', () => {
-    for (const extra of [{ LOFIBOT_REMOTE_MESH: '[]' }, { LOFIBOT_MESH_REQUIRED_CAPABILITIES: 'linux' }]) {
+    for (const extra of [{ LKLBOT_REMOTE_MESH: '[]' }, { LKLBOT_MESH_REQUIRED_CAPABILITIES: 'linux' }]) {
       const dir = home()
       expect(() => Runtime.create({ home: dir, model, env: { ...restrictedEnv, ...extra } })).toThrow('remote mesh')
       expect(fs.existsSync(path.join(dir, 'lofibot.db'))).toBe(false)
@@ -90,16 +90,16 @@ describe('restricted tool permissions', () => {
   })
 
   it('refuses resident messaging before channel adapters open', () => {
-    expect(() => resolveServeChannelConfigs(['lofibot', 'serve', '--feishu'], restrictedEnv)).toThrow('resident channel delivery')
+    expect(() => resolveServeChannelConfigs(['lklbot', 'serve', '--feishu'], restrictedEnv)).toThrow('resident channel delivery')
     const dir = home()
     expect(() => Runtime.create({
-      home: dir, model, env: { ...restrictedEnv, LOFIBOT_GITHUB_WEBHOOK_PORT: '8080' },
+      home: dir, model, env: { ...restrictedEnv, LKLBOT_GITHUB_WEBHOOK_PORT: '8080' },
     })).toThrow('resident channel delivery')
     expect(fs.existsSync(path.join(dir, 'lofibot.db'))).toBe(false)
     const createImessageApi = vi.fn()
     expect(() => startServeChannels({
       runtime: open(),
-      imessage: resolveImessageCliConfig(['lofibot', 'serve', '--allow-any'], {}),
+      imessage: resolveImessageCliConfig(['lklbot', 'serve', '--allow-any'], {}),
       createImessageApi,
     })).toThrow('resident channel delivery')
     expect(createImessageApi).not.toHaveBeenCalled()
@@ -123,17 +123,17 @@ describe('restricted tool permissions', () => {
       }
     `, runtime.home], {
       encoding: 'utf8', timeout: 15_000,
-      env: { ...process.env, LOFIBOT_TOOL_PERMISSIONS: '', NODE_NO_WARNINGS: '1' },
+      env: { ...process.env, LKLBOT_TOOL_PERMISSIONS: '', NODE_NO_WARNINGS: '1' },
     })
     expect(output).toContain('persistent-policy-ok')
     const serve = spawnSync(process.execPath, ['--import', 'tsx', 'src/cli/main.ts', 'serve', '--feishu'], {
       encoding: 'utf8', timeout: 15_000,
-      env: { ...process.env, LOFIBOT_HOME: runtime.home, LOFIBOT_TOOL_PERMISSIONS: '', NODE_NO_WARNINGS: '1' },
+      env: { ...process.env, LKLBOT_HOME: runtime.home, LKLBOT_TOOL_PERMISSIONS: '', NODE_NO_WARNINGS: '1' },
     })
     expect(serve.status).toBe(1)
     expect(serve.stderr).toContain('restricted tool permissions do not support resident channel delivery')
     expect(() => Runtime.create({
-      home: runtime.home, model, env: { LOFIBOT_GITHUB_WEBHOOK_PORT: '8080' },
+      home: runtime.home, model, env: { LKLBOT_GITHUB_WEBHOOK_PORT: '8080' },
     })).toThrow('resident channel delivery')
   })
 

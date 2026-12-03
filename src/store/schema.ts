@@ -444,6 +444,6 @@ export function migrate(
 function newerVersionError(current: number, latest: number): UserError {
   return new UserError(
     `database schema version ${current} is newer than this build supports (${latest}); ` +
-    'upgrade lofibot before opening this store',
+    'upgrade lklbot before opening this store',
   )
 }

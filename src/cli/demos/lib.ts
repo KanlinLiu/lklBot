@@ -26,17 +26,17 @@ import type { Store } from '../../store/sqlite.ts'
  * runs the live model, and drains replies through a real outbox adapter.
  */
 
-export const DEFAULT_LOG_DIR = '/tmp/lofibot-live-e2e-logs/demos'
+export const DEFAULT_LOG_DIR = '/tmp/lklbot-live-e2e-logs/demos'
 
 export function demoLogDir(): string {
-  return process.env.LOFIBOT_DEMO_LOG_DIR ?? DEFAULT_LOG_DIR
+  return process.env.LKLBOT_DEMO_LOG_DIR ?? DEFAULT_LOG_DIR
 }
 
 export function demoModel(): Model {
   const live = resolveLiveModelApi()
   if (!live) {
     throw new Error(
-      'These demos require LOFIBOT_API_BASE, LOFIBOT_API_KEY and LOFIBOT_API_MODEL, a provider preset, or a LofiBot gateway.',
+      'These demos require LKLBOT_API_BASE, LKLBOT_API_KEY and LKLBOT_API_MODEL, a provider preset, or a lklBot gateway.',
     )
   }
   const model = requireLiveModelFromEnv()
@@ -246,7 +246,7 @@ export async function closeGithubIssues(
   issues: { number: number }[],
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<void> {
-  if (env.LOFIBOT_GH_KEEP === '1') return
+  if (env.LKLBOT_GH_KEEP === '1') return
   for (const issue of issues) {
     try {
       await github.updateIssue(issue.number, { state: 'closed' })

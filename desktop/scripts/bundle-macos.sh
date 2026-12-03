@@ -37,14 +37,14 @@ cd "$desktop_dir/.."
 pnpm build
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$desktop_dir/target}"
 MACOSX_DEPLOYMENT_TARGET="$macos_minimum" cargo build --locked --manifest-path "$desktop_dir/Cargo.toml"
-if [ ! -x "$CARGO_TARGET_DIR/debug/lofibot-desktop" ]; then
+if [ ! -x "$CARGO_TARGET_DIR/debug/lklbot-desktop" ]; then
     echo "The native build did not produce a runnable executable." >&2
     exit 1
 fi
 
-app="$desktop_dir/target/LofiBot.app"
+app="$desktop_dir/target/lklBot.app"
 mkdir -p "$desktop_dir/target"
-staging=$(mktemp -d "$desktop_dir/target/.lofibot-bundle.XXXXXX")
+staging=$(mktemp -d "$desktop_dir/target/.lklbot-bundle.XXXXXX")
 publish_lock=
 cleanup() {
     if [ -n "$publish_lock" ]; then
@@ -59,39 +59,39 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
-built_app="$staging/LofiBot.app"
+built_app="$staging/lklBot.app"
 bundle="$built_app/Contents"
 mkdir -p "$bundle/MacOS" "$bundle/Resources"
 backend="$bundle/Resources/backend"
 mkdir -p "$backend/bin"
 cp -c "$node_bin" "$backend/bin/node"
 cp "$node_dir/../LICENSE" "$backend/NODE-LICENSE"
-cp "$desktop_dir/../LICENSE" "$backend/LOFIBOT-LICENSE"
+cp "$desktop_dir/../LICENSE" "$backend/LKLBOT-LICENSE"
 cp "$desktop_dir/THIRD_PARTY_NOTICES.md" "$bundle/Resources/THIRD_PARTY_NOTICES.md"
 cp "$desktop_dir/../package.json" "$desktop_dir/../pnpm-lock.yaml" "$backend/"
 cp -R "$desktop_dir/../dist" "$backend/"
 pnpm --dir "$backend" install --prod --frozen-lockfile --ignore-scripts \
     --config.node-linker=isolated --config.virtual-store-dir=node_modules/.pnpm \
     --config.package-import-method=copy
-iconset="$staging/LofiBot.iconset"
+iconset="$staging/lklBot.iconset"
 mkdir "$iconset"
 for size in 16 32 128 256 512; do
     sips -z "$size" "$size" "$desktop_dir/assets/app-icon.png" --out "$iconset/icon_${size}x${size}.png" >/dev/null
     double=$((size * 2))
     sips -z "$double" "$double" "$desktop_dir/assets/app-icon.png" --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
 done
-iconutil -c icns "$iconset" -o "$bundle/Resources/LofiBot.icns"
-cp -c "$CARGO_TARGET_DIR/debug/lofibot-desktop" "$bundle/MacOS/lofibot-desktop"
+iconutil -c icns "$iconset" -o "$bundle/Resources/lklBot.icns"
+cp -c "$CARGO_TARGET_DIR/debug/lklbot-desktop" "$bundle/MacOS/lklbot-desktop"
 cat > "$backend/launch-cli" <<'CLI'
 #!/bin/sh
 set -eu
 backend=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-: "${LOFIBOT_HOME:=$HOME/Library/Application Support/LofiBot/Agent}"
-case "$LOFIBOT_HOME" in
+: "${LKLBOT_HOME:=$HOME/Library/Application Support/lklBot/Agent}"
+case "$LKLBOT_HOME" in
     /*) ;;
-    *) LOFIBOT_HOME="$(pwd)/$LOFIBOT_HOME" ;;
+    *) LKLBOT_HOME="$(pwd)/$LKLBOT_HOME" ;;
 esac
-export LOFIBOT_HOME
+export LKLBOT_HOME
 # The bundled backend can sit inside a source checkout during local development.
 cd /
 exec "$backend/bin/node" "$backend/dist/cli/main.js" "$@"
@@ -101,15 +101,15 @@ cat > "$bundle/MacOS/launch" <<'LAUNCH'
 #!/bin/sh
 set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-: "${LOFIBOT_DESKTOP_CLI:=$here/../Resources/backend/launch-cli}"
+: "${LKLBOT_DESKTOP_CLI:=$here/../Resources/backend/launch-cli}"
 # Rust resolves the project catalog before starting the backend.
-: "${LOFIBOT_HOME:=$HOME/Library/Application Support/LofiBot/Agent}"
-case "$LOFIBOT_HOME" in
+: "${LKLBOT_HOME:=$HOME/Library/Application Support/lklBot/Agent}"
+case "$LKLBOT_HOME" in
     /*) ;;
-    *) LOFIBOT_HOME="$(pwd)/$LOFIBOT_HOME" ;;
+    *) LKLBOT_HOME="$(pwd)/$LKLBOT_HOME" ;;
 esac
-export LOFIBOT_DESKTOP_CLI LOFIBOT_HOME
-exec "$here/lofibot-desktop" "$@"
+export LKLBOT_DESKTOP_CLI LKLBOT_HOME
+exec "$here/lklbot-desktop" "$@"
 LAUNCH
 chmod +x "$bundle/MacOS/launch"
 cat > "$bundle/Info.plist" <<PLIST
@@ -118,9 +118,9 @@ cat > "$bundle/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
   <key>CFBundleExecutable</key><string>launch</string>
-  <key>CFBundleIdentifier</key><string>com.lofisu.lofibot.desktop</string>
-  <key>CFBundleName</key><string>LofiBot</string>
-  <key>CFBundleIconFile</key><string>LofiBot.icns</string>
+  <key>CFBundleIdentifier</key><string>io.github.kanlinliu.lklbot.desktop</string>
+  <key>CFBundleName</key><string>lklBot</string>
+  <key>CFBundleIconFile</key><string>lklBot.icns</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>1</string>
   <key>CFBundleShortVersionString</key><string>0.1.0</string>
@@ -129,14 +129,14 @@ cat > "$bundle/Info.plist" <<PLIST
 </dict>
 </plist>
 PLIST
-codesign --force --sign - "$bundle/MacOS/lofibot-desktop"
+codesign --force --sign - "$bundle/MacOS/lklbot-desktop"
 codesign --force --sign - "$built_app"
 codesign --verify --deep --strict "$built_app"
 "$backend/launch-cli" --version
 # Verify the staged executable before replacing a previously usable bundle.
 "$bundle/MacOS/launch" --scene example --tree "$staging/window.json"
 grep -qF 'Conversations' "$staging/window.json"
-lock="$desktop_dir/target/.lofibot-bundle-publish"
+lock="$desktop_dir/target/.lklbot-bundle-publish"
 if ! mkdir "$lock"; then
     echo "Another build is publishing the macOS bundle." >&2
     exit 1

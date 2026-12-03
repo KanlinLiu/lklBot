@@ -227,7 +227,7 @@ fn worktree_metadata(root: &Path, approved: &[PathBuf]) -> io::Result<Option<Wor
             return Ok(Some(WorktreeMetadata { common, private: target }));
         }
     }
-    Err(io::Error::new(io::ErrorKind::PermissionDenied, "Open the primary Git checkout in LofiBot before inspecting this linked worktree"))
+    Err(io::Error::new(io::ErrorKind::PermissionDenied, "Open the primary Git checkout in lklBot before inspecting this linked worktree"))
 }
 
 #[cfg(not(target_os = "macos"))]
@@ -356,7 +356,7 @@ mod tests {
     impl Fixture {
         fn new() -> Self {
             let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-            let root = std::env::temp_dir().join(format!("lofibot-project-git-{}-{stamp}", std::process::id()));
+            let root = std::env::temp_dir().join(format!("lklbot-project-git-{}-{stamp}", std::process::id()));
             fs::create_dir(&root).unwrap();
             let fixture = Self(root.canonicalize().unwrap());
             fixture.git(&["init", "-q"]);

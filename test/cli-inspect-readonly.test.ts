@@ -9,7 +9,7 @@ import { Store } from '../src/store/sqlite.ts'
 const homes: string[] = []
 
 function home(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-cli-inspect-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-cli-inspect-'))
   homes.push(dir)
   return dir
 }
@@ -25,7 +25,7 @@ function run(name: string, state: string, args: string[] = []) {
     {
       cwd: process.cwd(),
       encoding: 'utf8',
-      env: { ...process.env, LOFIBOT_HOME: state, NODE_NO_WARNINGS: '1' },
+      env: { ...process.env, LKLBOT_HOME: state, NODE_NO_WARNINGS: '1' },
     },
   )
 }

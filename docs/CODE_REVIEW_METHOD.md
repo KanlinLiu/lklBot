@@ -1,4 +1,4 @@
-# LofiBot code review
+# lklBot code review
 
 Use [layered-code-review](../.claude/skills/layered-code-review/SKILL.md),
 pinned to upstream commit `fdfd1500f81257cc4f71c05ac6ae343a8e3889a2`.

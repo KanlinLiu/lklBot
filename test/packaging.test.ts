@@ -34,8 +34,8 @@ const buildConfig = JSON.parse(readFileSync(path.join(root, 'tsconfig.build.json
 }
 
 describe('package manifest', () => {
-  it('uses the LofiBot package identity', () => {
-    expect(pkg.name).toBe('lofibot')
+  it('uses the lklBot package identity', () => {
+    expect(pkg.name).toBe('lklbot')
     expect(pkg.version).toBe('0.1.0')
     expect(pkg.license).toBe('MIT')
     expect(pkg.author).toBe('LofiSu <163713803+LofiSu@users.noreply.github.com>')
@@ -43,8 +43,8 @@ describe('package manifest', () => {
     expect(pkg.engines?.node).toBe('>=22.15.0')
   })
 
-  it('exposes the built CLI as the lofibot bin', () => {
-    expect(pkg.bin).toEqual({ 'lofibot': './dist/cli/main.js' })
+  it('exposes the built CLI as the lklbot bin', () => {
+    expect(pkg.bin).toEqual({ 'lklbot': './dist/cli/main.js' })
     expect(existsSync(path.join(root, 'src', 'cli', 'main.ts'))).toBe(true)
   })
 
@@ -70,8 +70,8 @@ describe('package manifest', () => {
       DS_AGENT_SANDBOX_READ_ISOLATION: 'strict',
     })
     expect(result.status).toBe(1)
-    expect(result.stderr).toContain('DS_AGENT_ACTOR_ALLOWLIST → LOFIBOT_ACTOR_ALLOWLIST')
-    expect(result.stderr).toContain('DS_AGENT_SANDBOX_READ_ISOLATION → LOFIBOT_SANDBOX_READ_ISOLATION')
+    expect(result.stderr).toContain('DS_AGENT_ACTOR_ALLOWLIST → LKLBOT_ACTOR_ALLOWLIST')
+    expect(result.stderr).toContain('DS_AGENT_SANDBOX_READ_ISOLATION → LKLBOT_SANDBOX_READ_ISOLATION')
     expect(result.stderr).not.toContain('private-actor')
   })
 
@@ -91,6 +91,9 @@ describe('package manifest', () => {
       'docs/ANTHROPIC_AGENT_MEMORY.md',
       'docs/REAL_CHANNELS.md',
       'docs/PHOENIX.md',
+      'docs/FORK.md',
+      'docs/RESUME.md',
+      'docs/VALIDATION.md',
     ])
     // dist is build output and must stay untracked; the unit suite runs
     // without a build, so only the checked-in files are required to exist.

@@ -94,15 +94,15 @@ export class HttpEmbedding implements EmbeddingPort {
 }
 
 export function embeddingFromEnv(env: NodeJS.ProcessEnv = process.env): EmbeddingPort {
-  const provider = env.LOFIBOT_EMBEDDING_PROVIDER ?? 'hashed'
+  const provider = env.LKLBOT_EMBEDDING_PROVIDER ?? 'hashed'
   if (provider === 'hashed') return new HashedEmbedding()
-  if (provider !== 'openai') throw new Error('Unknown LOFIBOT_EMBEDDING_PROVIDER')
-  const base = env.LOFIBOT_EMBEDDING_BASE
-  const model = env.LOFIBOT_EMBEDDING_MODEL
-  const apiKey = env.LOFIBOT_EMBEDDING_API_KEY
-  if (!base || !model || !apiKey) throw new Error('OpenAI embeddings require LOFIBOT_EMBEDDING_BASE, LOFIBOT_EMBEDDING_MODEL and LOFIBOT_EMBEDDING_API_KEY')
+  if (provider !== 'openai') throw new Error('Unknown LKLBOT_EMBEDDING_PROVIDER')
+  const base = env.LKLBOT_EMBEDDING_BASE
+  const model = env.LKLBOT_EMBEDDING_MODEL
+  const apiKey = env.LKLBOT_EMBEDDING_API_KEY
+  if (!base || !model || !apiKey) throw new Error('OpenAI embeddings require LKLBOT_EMBEDDING_BASE, LKLBOT_EMBEDDING_MODEL and LKLBOT_EMBEDDING_API_KEY')
   return new HttpEmbedding({ base, model, apiKey,
-    ...(env.LOFIBOT_EMBEDDING_TIMEOUT_MS === undefined ? {} : { timeoutMs: Number(env.LOFIBOT_EMBEDDING_TIMEOUT_MS) }),
-    ...(env.LOFIBOT_EMBEDDING_DIMENSIONS === undefined ? {} : { dimensions: Number(env.LOFIBOT_EMBEDDING_DIMENSIONS) }),
+    ...(env.LKLBOT_EMBEDDING_TIMEOUT_MS === undefined ? {} : { timeoutMs: Number(env.LKLBOT_EMBEDDING_TIMEOUT_MS) }),
+    ...(env.LKLBOT_EMBEDDING_DIMENSIONS === undefined ? {} : { dimensions: Number(env.LKLBOT_EMBEDDING_DIMENSIONS) }),
   })
 }

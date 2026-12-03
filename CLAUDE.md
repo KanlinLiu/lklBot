@@ -1,7 +1,7 @@
-# LofiBot — project instructions
+# lklBot — project instructions
 
 Thin TypeScript harness plus a proactive domain engine. Node.js 22+, pnpm.
-Owner-only repository: only LofiSu
+Owner-only repository: only KanlinLiu
 contributes, and commit trailers naming other authors are not used.
 
 ## Commands
@@ -11,7 +11,7 @@ pnpm typecheck                     # tsc --noEmit
 pnpm lint                          # scripts/lint.ts (repo invariants)
 pnpm test                          # offline Vitest fixture suite
 pnpm test:coverage                 # offline fixture suite with coverage
-pnpm lofibot <command>            # run the CLI
+pnpm lklbot <command>            # run the CLI
 pnpm demo                          # real GitHub channel acceptance (needs gh auth)
 ```
 
@@ -27,7 +27,7 @@ directory-based milestone naming; `pnpm lint` enforces this.
 ## Code review
 
 Use [layered-code-review](.claude/skills/layered-code-review/SKILL.md) and
-[the LofiBot review guide](docs/CODE_REVIEW_METHOD.md). Separate discovery
+[the lklBot review guide](docs/CODE_REVIEW_METHOD.md). Separate discovery
 from attempts to refute findings, bind reports to the head SHA, and prefer
 evidence-backed deletion over added abstractions.
 

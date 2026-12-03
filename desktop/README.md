@@ -1,8 +1,8 @@
-# LofiBot desktop
+# lklBot desktop
 
 The desktop client uses Rune for native GPU drawing, text shaping, layout, animations, and headless rendering. It launches the existing Node Agent over a private standard-input/output pipe when the window opens. Responses appear as the Agent produces complete reply messages. Task status and approval notices appear within the turn.
 
-The native window has a persisted conversation sidebar, an OpenCode Rune session timeline with Markdown and highlighted code, a fixed composer, and a collapsible details panel. Its activity tab lists events from the current process. The app embeds five pixel avatars, with LofiBot as the main identity and four status faces for idle, working, approval, and completion.
+The native window has a persisted conversation sidebar, an OpenCode Rune session timeline with Markdown and highlighted code, a fixed composer, and a collapsible details panel. Its activity tab lists events from the current process. The app embeds five pixel avatars, with lklBot as the main identity and four status faces for idle, working, approval, and completion.
 
 ## Run from source
 
@@ -16,9 +16,9 @@ cargo run --locked --manifest-path desktop/Cargo.toml
 
 The macOS and Linux terminal builds use the pinned OpenCode Rune Ghostty VT library. Its upstream build script fetches the pinned source and Zig toolchain on a cold build. For an offline build, supply a matching static archive through `GHOSTTY_VT_LIB` or reuse the upstream cache with `GHOSTTY_VT_CACHE_DIR`.
 
-Use the same local home and model configuration as `lofibot chat`. The bridge reads the built CLI relative to this checkout. Set `LOFIBOT_DESKTOP_CLI` to an executable path to use an alternate CLI built from the same revision as the desktop client. The desktop loads up to 100 recent saved messages for the selected conversation when it opens. The default desktop conversation also keeps its memory when the child or desktop restarts. Set `LOFIBOT_DESKTOP_CONVERSATION` to a different ID when launching the desktop to open an isolated conversation. IDs use up to 64 ASCII letters, digits, underscores, or hyphens and start with a letter or digit. The foreground bridge automatically processes memory for its own conversation. Sound is off by default. The Sound button enables the synthesized completion and attention cues.
+Use the same local home and model configuration as `lklbot chat`. The bridge reads the built CLI relative to this checkout. Set `LKLBOT_DESKTOP_CLI` to an executable path to use an alternate CLI built from the same revision as the desktop client. The desktop loads up to 100 recent saved messages for the selected conversation when it opens. The default desktop conversation also keeps its memory when the child or desktop restarts. Set `LKLBOT_DESKTOP_CONVERSATION` to a different ID when launching the desktop to open an isolated conversation. IDs use up to 64 ASCII letters, digits, underscores, or hyphens and start with a letter or digit. The foreground bridge automatically processes memory for its own conversation. Sound is off by default. The Sound button enables the synthesized completion and attention cues.
 
-On macOS, run `desktop/scripts/bundle-macos.sh` and double-click the resulting app under `desktop/target`. The app icon is generated from `desktop/assets/app-icon.png`. The bundle embeds the builder's Node executable, the compiled Agent, and production dependencies. Use an official Node 22+ distribution that supports macOS 13.0 and includes its LICENSE file when building. The recipient can move the .app independently of the build checkout and does not need a separate Node installation. Project-backed jobs use the system Git command. The default bundled Agent profile is at `~/Library/Application Support/LofiBot/Agent`. To reuse a checkout profile, close the Agent first, then either launch the app with `LOFIBOT_HOME` pointing at that profile or copy its complete state directory to the default location before first launch. To run setup against the bundled profile, invoke `LofiBot.app/Contents/Resources/backend/launch-cli setup`. The window shows the configured default model or a configuration error. Individual Agent roles may have their own configured models. To use the offline fixture explicitly, launch from the terminal with `LOFIBOT_ALLOW_MOCK_FIXTURE=1`. The headless example below needs no model setup.
+On macOS, run `desktop/scripts/bundle-macos.sh` and double-click the resulting app under `desktop/target`. The app icon is generated from `desktop/assets/app-icon.png`. The bundle embeds the builder's Node executable, the compiled Agent, and production dependencies. Use an official Node 22+ distribution that supports macOS 13.0 and includes its LICENSE file when building. The recipient can move the .app independently of the build checkout and does not need a separate Node installation. Project-backed jobs use the system Git command. The default bundled Agent profile is at `~/Library/Application Support/lklBot/Agent`. To reuse a checkout profile, close the Agent first, then either launch the app with `LKLBOT_HOME` pointing at that profile or copy its complete state directory to the default location before first launch. To run setup against the bundled profile, invoke `lklBot.app/Contents/Resources/backend/launch-cli setup`. The window shows the configured default model or a configuration error. Individual Agent roles may have their own configured models. To use the offline fixture explicitly, launch from the terminal with `LKLBOT_ALLOW_MOCK_FIXTURE=1`. The headless example below needs no model setup.
 
 The bundle declares macOS 13.0 as its minimum deployment target, matching the Ghostty terminal library. The local build uses an ad-hoc app signature. Public distribution requires a Developer ID signature and notarization.
 
@@ -37,8 +37,8 @@ Composer drafts are stored per conversation in the active Agent profile. If anot
 The example scene runs offline and renders the same view as the desktop window.
 
 ```sh
-cargo run --locked --manifest-path desktop/Cargo.toml -- --scene example --snap /tmp/lofibot.png --tree /tmp/lofibot-tree.json
-cargo run --locked --manifest-path desktop/Cargo.toml -- --scene example --script desktop/scripts/chat-smoke.json --at 0.5 --tree /tmp/lofibot-chat.json
+cargo run --locked --manifest-path desktop/Cargo.toml -- --scene example --snap /tmp/lofibot.png --tree /tmp/lklbot-tree.json
+cargo run --locked --manifest-path desktop/Cargo.toml -- --scene example --script desktop/scripts/chat-smoke.json --at 0.5 --tree /tmp/lklbot-chat.json
 ```
 
 The script presses Send in the example scene. The element tree should contain the conversation sidebar, the composer, and the fixture reply `2 tasks completed, 1 pending`.

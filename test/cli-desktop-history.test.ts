@@ -18,7 +18,7 @@ const local = 'desktop-local'
 const other = 'desktop-other'
 
 function withStore(test: (store: Store) => void): void {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-desktop-history-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-desktop-history-'))
   const store = new Store(home)
   try {
     test(store)
@@ -115,7 +115,7 @@ describe('desktop conversation history', () => {
   })
 })
 it('keeps the saved page boundary after a second connection appends a message', () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-desktop-history-append-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-desktop-history-append-'))
   const reader = new Store(home)
   const writer = new Store(home)
   const append = (id: string): void => {
@@ -141,7 +141,7 @@ it('keeps the saved page boundary after a second connection appends a message', 
 })
 
 it('loads older pages through the negotiated bridge without crossing conversation boundaries', () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-desktop-pages-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-desktop-pages-'))
   const ids = Array.from({ length: 205 }, (_, index) => 'entry-' + index)
   const longPrompt = '长消息'.repeat(8_000)
   try {
@@ -177,8 +177,8 @@ it('loads older pages through the negotiated bridge without crossing conversatio
         encoding: 'utf8',
         input: requests.map(request => JSON.stringify(request) + '\n').join(''),
         env: {
-          PATH: process.env.PATH, LOFIBOT_HOME: home, LOFIBOT_ALLOW_MOCK_FIXTURE: '1',
-          ...(protocol ? { LOFIBOT_DESKTOP_PROTOCOL: protocol } : {}),
+          PATH: process.env.PATH, LKLBOT_HOME: home, LKLBOT_ALLOW_MOCK_FIXTURE: '1',
+          ...(protocol ? { LKLBOT_DESKTOP_PROTOCOL: protocol } : {}),
         },
         timeout: 15_000,
       })

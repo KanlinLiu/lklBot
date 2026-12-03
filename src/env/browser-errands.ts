@@ -10,7 +10,7 @@ import { ownerAllowedEnv, redactKnownSecrets, secretValues } from './sanitize.ts
 /**
  * Owner-gated browser errands.
  *
- * This is lofibot's own adapter, not Instinct's leased cloud browser. It calls
+ * This is lklbot's own adapter, not Instinct's leased cloud browser. It calls
  * a driver the owner configured: a local executable or a remote HTTP endpoint.
  * Missing configuration means the tools are not registered at all; a malformed
  * configuration or a missing executable fails at startup instead of degrading
@@ -24,8 +24,8 @@ import { ownerAllowedEnv, redactKnownSecrets, secretValues } from './sanitize.ts
  */
 
 export const BROWSER_ERRANDS_FILE = 'browser-errands.json'
-export const BROWSER_ERRANDS_ENV = 'LOFIBOT_BROWSER_ERRANDS'
-export const BROWSER_PROTOCOL = 'lofibot-browser-errand/v1'
+export const BROWSER_ERRANDS_ENV = 'LKLBOT_BROWSER_ERRANDS'
+export const BROWSER_PROTOCOL = 'lklbot-browser-errand/v1'
 
 export const BROWSER_ERRAND_ACTIONS = ['navigate', 'read', 'fill', 'extract'] as const
 export type BrowserErrandAction = (typeof BROWSER_ERRAND_ACTIONS)[number]

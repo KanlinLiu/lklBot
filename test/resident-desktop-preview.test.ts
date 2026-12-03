@@ -145,7 +145,7 @@ describe.skipIf(!process.getuid)('resident desktop reply preview', () => {
   )
 
   it.each([false, true])('streams a resident-owned turn and preserves a durable fallback on disconnect (%s)', async disconnect => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-resident-preview-test-'))
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-resident-preview-test-'))
     const frames: { type: string; text: string }[] = []
     const abort = new AbortController()
     const secret = 'fixture-resident-secret-1234'

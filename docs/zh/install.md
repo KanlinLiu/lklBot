@@ -4,7 +4,7 @@ title: 安装和运行
 lang: zh-CN
 nav: install
 alt: /install/
-description: "安装 lofibot 并跑实况 demo。需要 Node.js 22.15、pnpm，以及一个 OpenAI 兼容模型。"
+description: "安装 lklbot 并跑实况 demo。需要 Node.js 22.15、pnpm，以及一个 OpenAI 兼容模型。"
 permalink: /zh/install/
 ---
 
@@ -13,16 +13,16 @@ permalink: /zh/install/
 Node.js 22.15 或更高。版本写在 [package.json]({{ site.repository_url }}/blob/main/package.json) 的 `engines` 里。存储用 `node:sqlite`。包管理用 [pnpm](https://pnpm.io/)。
 
 ```bash
-git clone https://github.com/LofiSu/LofiBot.git
-cd LofiBot
+git clone https://github.com/KanlinLiu/lklBot.git
+cd lklBot
 pnpm install
 ```
 
 本仓目前只按源码使用：还没有发布到 npm，所以不能从 registry 装
-`npm install -g lofibot`。日常在仓库里用 `pnpm lofibot ...` 运行 CLI。
+`npm install -g lklbot`。日常在仓库里用 `pnpm lklbot ...` 运行 CLI。
 
-包里是有构建步骤的。`pnpm build` 会产出 `dist/` 和 `bin.lofibot` 入口
-（`./dist/cli/main.js`），打出来的 tarball 不需要 `tsx` 就能跑。`lofibot
+包里是有构建步骤的。`pnpm build` 会产出 `dist/` 和 `bin.lklbot` 入口
+（`./dist/cli/main.js`），打出来的 tarball 不需要 `tsx` 就能跑。`lklbot
 --version` 会打印包版本。想在本机做 pack/安装冒烟、不走 registry 的话，看
 [docs/RELEASE.md]({{ site.repository_url }}/blob/main/docs/RELEASE.md)，并运行
 `pnpm tsx scripts/package-smoke.ts`。
@@ -32,51 +32,51 @@ pnpm install
 连接自定义 OpenAI 兼容端点时，请填写地址、密钥和模型 ID。使用内置供应商预设时，预设可以提供地址和模型。
 
 ```bash
-export LOFIBOT_API_BASE=https://models.example/v1
-export LOFIBOT_API_KEY=your-key
-export LOFIBOT_API_MODEL=your-model-id
+export LKLBOT_API_BASE=https://models.example/v1
+export LKLBOT_API_KEY=your-key
+export LKLBOT_API_MODEL=your-model-id
 pnpm test:live
 ```
 
-`pnpm demo` 只走真实信道：用 `gh` 创建、读取真实 GitHub issue，并把回复发成真实评论。没有假的 IM，也没有假的 GitHub。先 `gh auth login`，再把 `LOFIBOT_GH_REPO` 指到这个账号能写的仓库，然后再跑 demo。不设的话，demo 用 `LofiSu/LofiBot`。
+`pnpm demo` 只走真实信道：用 `gh` 创建、读取真实 GitHub issue，并把回复发成真实评论。没有假的 IM，也没有假的 GitHub。先 `gh auth login`，再把 `LKLBOT_GH_REPO` 指到这个账号能写的仓库，然后再跑 demo。不设的话，demo 用 `KanlinLiu/lklBot`。
 
 ```bash
 gh auth login
-export LOFIBOT_GH_REPO=your-account/your-writable-repo
+export LKLBOT_GH_REPO=your-account/your-writable-repo
 pnpm demo
-pnpm lofibot chat "fix the login timeout"
+pnpm lklbot chat "fix the login timeout"
 ```
 
-`LOFIBOT_API_BASE` 可以是任意 OpenAI 兼容地址，包括本机的 [Magpie](https://github.com/yetone/magpie)。密钥填网关 token，模型名用 Magpie 上的 id。
+`LKLBOT_API_BASE` 可以是任意 OpenAI 兼容地址，包括本机的 [Magpie](https://github.com/yetone/magpie)。密钥填网关 token，模型名用 Magpie 上的 id。
 
 ```bash
-export LOFIBOT_API_BASE=http://127.0.0.1:3425/v1
-export LOFIBOT_API_KEY=magpie
-export LOFIBOT_API_MODEL=your-gateway-model-id
-export LOFIBOT_GH_REPO=your-account/your-writable-repo
+export LKLBOT_API_BASE=http://127.0.0.1:3425/v1
+export LKLBOT_API_KEY=magpie
+export LKLBOT_API_MODEL=your-gateway-model-id
+export LKLBOT_GH_REPO=your-account/your-writable-repo
 pnpm demo
 ```
 
 一个进程用一个模型。Router 和 Watchdog 用轻的，Worker 用强一点的。
 
-状态在 `LOFIBOT_HOME`，没设的话在 `./.lofibot`（SQLite）。
+状态在 `LKLBOT_HOME`，没设的话在 `./.lklbot`（SQLite）。
 
 ```bash
-pnpm lofibot tasks
-pnpm lofibot status
-pnpm lofibot metrics
+pnpm lklbot tasks
+pnpm lklbot status
+pnpm lklbot metrics
 ```
 
-这些扩展服务由 Runtime 常驻装配：Router 分片、Worker mesh、长期记忆、生命周期总线和 A2A 每次启动都会构造，没有 opt-in 开关。用 `LOFIBOT_SHARDS`、`LOFIBOT_MESH_CAPACITY`、`LOFIBOT_INSTANCE_ID` 配置；逐项说明见 [docs/MODULES.md]({{ site.repository_url }}/blob/main/docs/MODULES.md)。
+这些扩展服务由 Runtime 常驻装配：Router 分片、Worker mesh、长期记忆、生命周期总线和 A2A 每次启动都会构造，没有 opt-in 开关。用 `LKLBOT_SHARDS`、`LKLBOT_MESH_CAPACITY`、`LKLBOT_INSTANCE_ID` 配置；逐项说明见 [docs/MODULES.md]({{ site.repository_url }}/blob/main/docs/MODULES.md)。
 
 Worker 的 `bash` 需要 macOS 上的 `sandbox-exec` 或 Linux 上的 `bwrap`；wrapper 不存在会直接报错，CI 会安装 bubblewrap。
 
-关掉这些 issue 只是收尾。每个场景都是正事做完才调 `closeGithubIssues`。关闭请求失败会被忽略，issue 还开着，demo 也不会因此判失败。场景中途抛错，或者在这次调用之前就 return，已经建出来的 issue 也会留着：后面的 `createIssue` 可能在前面几条已经建好之后失败；watchdog 场景在 issue 没有 trigger 时直接返回；spill 场景缺 trigger 时也直接返回。`LOFIBOT_GH_KEEP=1` 是故意不关。跑完去仓库里看一眼，还有没有带着 `lofibot-demo` 标签、仍然开着的 issue。
+关掉这些 issue 只是收尾。每个场景都是正事做完才调 `closeGithubIssues`。关闭请求失败会被忽略，issue 还开着，demo 也不会因此判失败。场景中途抛错，或者在这次调用之前就 return，已经建出来的 issue 也会留着：后面的 `createIssue` 可能在前面几条已经建好之后失败；watchdog 场景在 issue 没有 trigger 时直接返回；spill 场景缺 trigger 时也直接返回。`LKLBOT_GH_KEEP=1` 是故意不关。跑完去仓库里看一眼，还有没有带着 `lklbot-demo` 标签、仍然开着的 issue。
 
 飞书怎么配，看仓库里的 [docs/REAL_CHANNELS.md]({{ site.repository_url }}/blob/main/docs/REAL_CHANNELS.md)。
 
 ## 升级已有安装
 
-命令已改为 `lofibot`，项目环境变量统一以 `LOFIBOT_` 开头。请更新脚本、服务配置和机器人提及（`@lofibot`）。新的默认状态目录是 `./.lofibot`。启动前请用新变量名设置原有的账号和群组白名单、沙箱要求及读取隔离，并清除旧变量。
+命令已改为 `lklbot`，项目环境变量统一以 `LKLBOT_` 开头。请更新脚本、服务配置和机器人提及（`@lklbot`）。新的默认状态目录是 `./.lklbot`。启动前请用新变量名设置原有的账号和群组白名单、沙箱要求及读取隔离，并清除旧变量。
 
-停止旧进程后，在旧版本目录运行 `pnpm ds-agent backup --out /absolute/path/lofibot-backup.db`。再在新版目录运行 `pnpm lofibot restore /absolute/path/lofibot-backup.db` 恢复 SQLite 快照。请保留旧状态目录作为备份，并按需单独复制仍在使用的文件配置、凭据库和工作区。
+停止旧进程后，在旧版本目录运行 `pnpm ds-agent backup --out /absolute/path/lklbot-backup.db`。再在新版目录运行 `pnpm lklbot restore /absolute/path/lklbot-backup.db` 恢复 SQLite 快照。请保留旧状态目录作为备份，并按需单独复制仍在使用的文件配置、凭据库和工作区。

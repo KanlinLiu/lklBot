@@ -33,7 +33,7 @@ const MIN = 60_000
 const THREAD = 'feishu:oc_owner'
 
 function tempHome(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-proactive-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-proactive-'))
   homes.push(dir)
   return dir
 }

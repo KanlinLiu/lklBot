@@ -68,12 +68,12 @@ one Eval" does not mean the work reached a terminal state before the snapshot.
 ## Reproduce
 
 ```bash
-git worktree add /tmp/lofibot-bakeoff --detach origin/main
-cd /tmp/lofibot-bakeoff
+git worktree add /tmp/lklbot-bakeoff --detach origin/main
+cd /tmp/lklbot-bakeoff
 pnpm install --frozen-lockfile
-LOFIBOT_API_BASE=http://127.0.0.1:3425/v1 \
-LOFIBOT_API_KEY=magpie \
-LOFIBOT_API_MODEL=workbuddy/deepseek-v4.1-flash \
+LKLBOT_API_BASE=http://127.0.0.1:3425/v1 \
+LKLBOT_API_KEY=magpie \
+LKLBOT_API_MODEL=workbuddy/deepseek-v4.1-flash \
 NODE_NO_WARNINGS=1 pnpm bench:bakeoff
 ```
 

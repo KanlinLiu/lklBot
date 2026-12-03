@@ -10,7 +10,7 @@ const candidate = 'b'.repeat(40)
 
 describe('native bug-fix workflow', () => {
   it('resumes the next step and delivers only after comparing both commit observations', async () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-workflow-'))
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-workflow-'))
     let store = new Store(home)
     const verify = vi.fn(async (commit: string) => ({
       repository: 'project', commit, commandFingerprint: 'test-v1', environmentFingerprint: 'env-v1',
@@ -44,7 +44,7 @@ describe('native bug-fix workflow', () => {
     }
   })
   it('does not rerun an expired implementation attempt or resume it as an ordinary wait', async () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-workflow-'))
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-workflow-'))
     const store = new Store(home)
     let now = 1_000
     const implement = vi.fn(async () => candidate)
@@ -79,7 +79,7 @@ describe('native bug-fix workflow', () => {
   })
 
   it('retains uncertainty when a running implementation is cancelled', () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-workflow-'))
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-workflow-'))
     const store = new Store(home)
     try {
       store.putDoc('ticket', 't1', { id: 't1' })

@@ -75,7 +75,7 @@ impl Drafts {
         let (commands, incoming) = mpsc::channel();
         let (outgoing, events) = mpsc::channel();
         std::thread::Builder::new()
-            .name("lofibot-drafts".into())
+            .name("lklbot-drafts".into())
             .spawn(move || worker(&root, incoming, |event| {
                 if outgoing.send(event).is_ok() {
                     waker();
@@ -358,7 +358,7 @@ mod tests {
     use std::sync::Arc;
 
     fn fixture(name: &str) -> PathBuf {
-        std::env::temp_dir().join(format!("lofibot-drafts-{name}-{}", std::process::id()))
+        std::env::temp_dir().join(format!("lklbot-drafts-{name}-{}", std::process::id()))
     }
 
     fn load(drafts: &Drafts, conversation: &str, revision: u64) -> Option<Draft> {

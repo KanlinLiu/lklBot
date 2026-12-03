@@ -1,7 +1,7 @@
 # Upgrade and rollback
 
-This runbook covers an existing SQLite state directory (`LOFIBOT_HOME`, or
-`./.lofibot` by default). The database is a single file, `lofibot.db`, plus
+This runbook covers an existing SQLite state directory (`LKLBOT_HOME`, or
+`./.lklbot` by default). The database is a single file, `lofibot.db`, plus
 SQLite's transient `-wal` and `-shm` sidecars while the process is running.
 
 The store migrates itself when it opens. There is no separate migrate command.
@@ -58,14 +58,14 @@ whose recorded version is above this build's maximum. The error names the
 found and supported versions. Upgrade the binary, or restore an older backup,
 rather than editing `schema_migrations` by hand.
 
-## Migrate a pre-LofiBot installation
+## Migrate a pre-lklBot installation
 
 Follow the [install guide](install.md#upgrading-an-existing-checkout) to use
 separate state directories for the old and new releases. Keep the old directory
 as a pre-cutover snapshot. The old executable expects `ds-agent.db` and the new
 one expects `lofibot.db`.
 
-To roll back once LofiBot has accepted traffic, stop it and take a LofiBot
+To roll back once lklBot has accepted traffic, stop it and take a lklBot
 snapshot first. If the old executable supports that snapshot's schema, restore
 it with the old CLI into the old state directory and verify it before resuming.
 If the schema is newer than the old executable supports, use the pre-cutover
@@ -73,14 +73,14 @@ snapshot and account for any changes made after cutover.
 
 ## Back up before upgrading
 
-Stop the lofibot process first. A backup can snapshot a live WAL database,
+Stop the lklbot process first. A backup can snapshot a live WAL database,
 but the upgrade procedure is easier to verify and roll back with a stopped
 process.
 
 Use the built CLI or prefix this command with `pnpm` in a source checkout.
 
 ```bash
-lofibot backup --out "$HOME/lofibot-backup-$(date +%Y%m%dT%H%M%SZ).db"
+lklbot backup --out "$HOME/lklbot-backup-$(date +%Y%m%dT%H%M%SZ).db"
 ```
 
 `backupStore` / `runBackupCommand` behavior:
@@ -105,27 +105,27 @@ lofibot backup --out "$HOME/lofibot-backup-$(date +%Y%m%dT%H%M%SZ).db"
 Verify the snapshot before relying on it:
 
 ```bash
-sqlite3 "$HOME/lofibot-backup-YYYYMMDDTHHMMSSZ.db" \
+sqlite3 "$HOME/lklbot-backup-YYYYMMDDTHHMMSSZ.db" \
   'PRAGMA integrity_check; SELECT MAX(version) FROM schema_migrations;'
 ```
 
 ## Upgrade procedure
 
-1. Stop every lofibot process using the state directory. Check for a running
+1. Stop every lklbot process using the state directory. Check for a running
    `serve`, `gateway`, or channel loop.
 2. Back up as above and verify `integrity_check` returns `ok`.
 3. Install or build the new binary (`git checkout <release>`, `pnpm install
    --frozen-lockfile`, `pnpm build`, or install the release tarball).
-4. Start one short-lived command that opens the store, such as `lofibot
-   status` or `lofibot health`. This applies pending migrations.
+4. Start one short-lived command that opens the store, such as `lklbot
+   status` or `lklbot health`. This applies pending migrations.
 5. Confirm the schema version and data:
 
    ```bash
-   sqlite3 "${LOFIBOT_HOME:-./.lofibot}/lofibot.db" \
+   sqlite3 "${LKLBOT_HOME:-./.lklbot}/lofibot.db" \
      'SELECT MAX(version) FROM schema_migrations;'
    ```
 
-6. Run `lofibot health` and a normal command before restarting the daemon.
+6. Run `lklbot health` and a normal command before restarting the daemon.
 7. Keep the pre-upgrade backup until the new version has served traffic.
 
 ## Prompt files
@@ -140,12 +140,12 @@ After upgrading:
 - Move standing house rules from `AGENTS.md` to `INSTRUCTIONS.md`. `AGENTS.md`
   now holds durable operating notes about the workspace; `PERSONA.md` and
   `AGENTS.md` still load, but their roles changed.
-- `LOFIBOT_PERSONA` still seeds the soul; prefer `LOFIBOT_SOUL`.
-  `LOFIBOT_INSTRUCTIONS` now seeds `INSTRUCTIONS.md`.
+- `LKLBOT_PERSONA` still seeds the soul; prefer `LKLBOT_SOUL`.
+  `LKLBOT_INSTRUCTIONS` now seeds `INSTRUCTIONS.md`.
 - Optional files (`IDENTITY.md`, `MEMORY.md`, `TOOLS.md`, `HEARTBEAT.md`,
   `PROACTIVE_PREFERENCES.md`) are new and can stay absent.
 - Prompt files are read once at startup. Restart the agent after editing them.
-  `lofibot prompt --layers` shows which file supplied each section.
+  `lklbot prompt --layers` shows which file supplied each section.
 
 ## Restore
 
@@ -158,7 +158,7 @@ Replacing an existing `lofibot.db` requires `--force`. Without it, restore
 refuses rather than silently overwriting state.
 
 ```bash
-lofibot restore "$HOME/lofibot-backup-YYYYMMDDTHHMMSSZ.db" --force
+lklbot restore "$HOME/lklbot-backup-YYYYMMDDTHHMMSSZ.db" --force
 ```
 
 `restoreStore` / `runRestoreCommand` behavior, in order:
@@ -201,7 +201,7 @@ refuses to snapshot a live store recorded above this build's supported schema.
 Run these with the process stopped, so the WAL sidecars are quiescent:
 
 ```bash
-DB="${LOFIBOT_HOME:-./.lofibot}/lofibot.db"
+DB="${LKLBOT_HOME:-./.lklbot}/lofibot.db"
 
 # Ledger and integrity
 sqlite3 "$DB" 'PRAGMA journal_mode;'
@@ -224,7 +224,7 @@ Expected: `journal_mode` is `wal` for a store this build has opened;
 `1` through `5`. A legacy backup may have an empty or missing ledger until its next
 open.
 
-## Rollback checklist for LofiBot releases
+## Rollback checklist for lklBot releases
 
 1. Stop the process.
 2. Install the previous binary/tarball.
@@ -233,20 +233,20 @@ open.
 4. If the schema advanced past the previous binary's maximum, restore the
    pre-upgrade backup with the previous binary's `restore <backup> --force`
    command. The restore operation archives the existing database and sidecars.
-5. Verify with the queries above and `lofibot health`.
+5. Verify with the queries above and `lklbot health`.
 6. Never delete or rewrite `schema_migrations` to force a downgrade.
 
 ## Model, workflow, and browser-driver settings
 
-Direct runtime configuration for a custom OpenAI-compatible endpoint requires an explicit `LOFIBOT_API_MODEL`.
-Set it to the model ID your endpoint accepts. `LOFIBOT_MODEL` remains an alias.
+Direct runtime configuration for a custom OpenAI-compatible endpoint requires an explicit `LKLBOT_API_MODEL`.
+Set it to the model ID your endpoint accepts. `LKLBOT_MODEL` remains an alias.
 Provider presets still provide their own defaults.
 
-For GitHub Actions, set the repository secret `LOFIBOT_API_KEY` and variables
-`LOFIBOT_API_BASE` and `LOFIBOT_API_MODEL` to enable the optional live smoke.
+For GitHub Actions, set the repository secret `LKLBOT_API_KEY` and variables
+`LKLBOT_API_BASE` and `LKLBOT_API_MODEL` to enable the optional live smoke.
 The manually dispatched acceptance workflow takes the base URL and model ID
-as inputs. Set `LOFIBOT_GH_TOKEN` when the demo targets another repository.
+as inputs. Set `LKLBOT_GH_TOKEN` when the demo targets another repository.
 
-Local and HTTP browser drivers must accept `lofibot-browser-errand/v1` in the
+Local and HTTP browser drivers must accept `lklbot-browser-errand/v1` in the
 request's `protocol` field. The payload fields are unchanged. Update a driver's
 protocol check before starting the new runtime.
