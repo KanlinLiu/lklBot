@@ -144,7 +144,7 @@ function readSchemaVersion(db: DatabaseSync): number {
   if (version > LATEST_SCHEMA_VERSION) {
     throw new UserError(
       `database schema version ${version} is newer than this build supports (${LATEST_SCHEMA_VERSION}); ` +
-      'upgrade lofibot before opening this store',
+      'upgrade lklbot before opening this store',
     )
   }
   return version

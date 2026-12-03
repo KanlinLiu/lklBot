@@ -36,7 +36,7 @@ const issue = {
   user, author_association: 'OWNER', created_at: '2026-11-29T00:00:00Z',
 }
 const comment = {
-  id: 456, body: '@LofiBot please check', user, author_association: 'MEMBER', created_at: '2026-11-29T00:01:00Z',
+  id: 456, body: '@lklBot please check', user, author_association: 'MEMBER', created_at: '2026-11-29T00:01:00Z',
 }
 const closeHandlers: Array<() => Promise<unknown>> = []
 
@@ -85,9 +85,9 @@ function delivery(port: number, event: string, payload: unknown, opts: {
 
 describe('GitHub webhook configuration', () => {
   const valid = {
-    LOFIBOT_GITHUB_WEBHOOK_PORT: '8123', LOFIBOT_GH_REPO: 'Example/Agent',
-    LOFIBOT_GITHUB_WEBHOOK_SECRET: secret, LOFIBOT_GITHUB_OUTBOX_LOGIN: 'Reply-Service',
-    LOFIBOT_GITHUB_OUTBOX_TOKEN: token, LOFIBOT_GITHUB_WEBHOOK_ACTORS: 'OpErAtOr',
+    LKLBOT_GITHUB_WEBHOOK_PORT: '8123', LKLBOT_GH_REPO: 'Example/Agent',
+    LKLBOT_GITHUB_WEBHOOK_SECRET: secret, LKLBOT_GITHUB_OUTBOX_LOGIN: 'Reply-Service',
+    LKLBOT_GITHUB_OUTBOX_TOKEN: token, LKLBOT_GITHUB_WEBHOOK_ACTORS: 'OpErAtOr',
   }
 
   it('is disabled by default and normalizes one explicit repository', () => {
@@ -96,12 +96,12 @@ describe('GitHub webhook configuration', () => {
   })
 
   it('rejects invalid opt-in settings without exposing their values', () => {
-    expect(() => resolveGithubWebhookConfig({ ...valid, LOFIBOT_GITHUB_WEBHOOK_PORT: '0' })).toThrow('PORT')
-    expect(() => resolveGithubWebhookConfig({ ...valid, LOFIBOT_GH_REPO: '' })).toThrow('GH_REPO')
-    expect(() => resolveGithubWebhookConfig({ ...valid, LOFIBOT_GITHUB_WEBHOOK_SECRET: 'abc' })).toThrow('SECRET')
-    expect(() => resolveGithubWebhookConfig({ ...valid, LOFIBOT_GITHUB_OUTBOX_LOGIN: '' })).toThrow('LOGIN')
-    expect(() => resolveGithubWebhookConfig({ ...valid, LOFIBOT_GITHUB_OUTBOX_TOKEN: '' })).toThrow('TOKEN')
-    expect(() => resolveGithubWebhookConfig({ ...valid, LOFIBOT_GITHUB_WEBHOOK_ACTORS: 'reply-service' })).toThrow('ACTORS')
+    expect(() => resolveGithubWebhookConfig({ ...valid, LKLBOT_GITHUB_WEBHOOK_PORT: '0' })).toThrow('PORT')
+    expect(() => resolveGithubWebhookConfig({ ...valid, LKLBOT_GH_REPO: '' })).toThrow('GH_REPO')
+    expect(() => resolveGithubWebhookConfig({ ...valid, LKLBOT_GITHUB_WEBHOOK_SECRET: 'abc' })).toThrow('SECRET')
+    expect(() => resolveGithubWebhookConfig({ ...valid, LKLBOT_GITHUB_OUTBOX_LOGIN: '' })).toThrow('LOGIN')
+    expect(() => resolveGithubWebhookConfig({ ...valid, LKLBOT_GITHUB_OUTBOX_TOKEN: '' })).toThrow('TOKEN')
+    expect(() => resolveGithubWebhookConfig({ ...valid, LKLBOT_GITHUB_WEBHOOK_ACTORS: 'reply-service' })).toThrow('ACTORS')
   })
 })
 
@@ -263,14 +263,14 @@ it('wires GitHub into serve and closes the listener on SIGTERM', async () => {
     env: {
       PATH: process.env.PATH,
       HOME: home,
-      LOFIBOT_HOME: home,
-      LOFIBOT_ALLOW_MOCK_FIXTURE: '1',
-      LOFIBOT_GITHUB_WEBHOOK_PORT: String(port),
-      LOFIBOT_GH_REPO: 'example/agent',
-      LOFIBOT_GITHUB_WEBHOOK_SECRET: secret,
-      LOFIBOT_GITHUB_OUTBOX_LOGIN: config.senderLogin,
-      LOFIBOT_GITHUB_OUTBOX_TOKEN: token,
-      LOFIBOT_GITHUB_WEBHOOK_ACTORS: 'operator',
+      LKLBOT_HOME: home,
+      LKLBOT_ALLOW_MOCK_FIXTURE: '1',
+      LKLBOT_GITHUB_WEBHOOK_PORT: String(port),
+      LKLBOT_GH_REPO: 'example/agent',
+      LKLBOT_GITHUB_WEBHOOK_SECRET: secret,
+      LKLBOT_GITHUB_OUTBOX_LOGIN: config.senderLogin,
+      LKLBOT_GITHUB_OUTBOX_TOKEN: token,
+      LKLBOT_GITHUB_WEBHOOK_ACTORS: 'operator',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
@@ -284,7 +284,7 @@ it('wires GitHub into serve and closes the listener on SIGTERM', async () => {
     const timeout = setTimeout(() => reject(new Error(`serve never reported ready: ${output}`)), 8_000)
     const append = (chunk: Buffer) => {
       output += chunk
-      if (output.includes('lofibot serve ready')) {
+      if (output.includes('lklbot serve ready')) {
         clearTimeout(timeout)
         resolve()
       }

@@ -137,7 +137,7 @@ export interface RuntimeOptions {
   home: string
   contextBudget?: Partial<ContextBudgetConfig>
   model?: Model
-  /** Per-role overrides (T07/T10). Live mode also reads LOFIBOT_ROUTER_MODEL etc. */
+  /** Per-role overrides (T07/T10). Live mode also reads LKLBOT_ROUTER_MODEL etc. */
   models?: Partial<Record<'router' | 'worker' | 'watchdog', Model>>
   jobDelayMs?: number
   watchdogIntervalMs?: number
@@ -155,45 +155,45 @@ export interface RuntimeOptions {
   env?: NodeJS.ProcessEnv
   /**
    * Fill-only credential/payment vault. Defaults to `vault.json` in `home`
-   * (or `LOFIBOT_VAULT_FILE`). Absent, malformed, or non-private means fill is
+   * (or `LKLBOT_VAULT_FILE`). Absent, malformed, or non-private means fill is
    * unavailable. `false` disables it explicitly.
    */
   fillVault?: FillVault | false
   /**
    * Form adapter the vault types into. Defaults to a local helper configured
-   * by `LOFIBOT_FILL_COMMAND`; no browser adapter is built in. `false`
+   * by `LKLBOT_FILL_COMMAND`; no browser adapter is built in. `false`
    * disables fill even when a vault exists.
    */
   fillTarget?: FillTarget | false
   /**
    * External MCP servers (array or JSON array string). Overrides
-   * `LOFIBOT_MCP_SERVERS`. Their tools are exposed to Workers only.
+   * `LKLBOT_MCP_SERVERS`. Their tools are exposed to Workers only.
    */
   mcpServers?: unknown
   /**
    * Owner-editable runtime files. Defaults to SOUL.md, IDENTITY.md, USER.md,
    * INSTRUCTIONS.md, AGENTS.md, MEMORY.md, TOOLS.md, HEARTBEAT.md, and
-   * PROACTIVE_PREFERENCES.md in `home`, then LOFIBOT_* seeds. PERSONA.md and
-   * LOFIBOT_PERSONA are still read as deprecated soul fallbacks.
+   * PROACTIVE_PREFERENCES.md in `home`, then LKLBOT_* seeds. PERSONA.md and
+   * LKLBOT_PERSONA are still read as deprecated soul fallbacks.
    */
   prompts?: PromptFiles
   /**
    * Local specialist agents Workers may delegate to. Defaults to
-   * `local-agents.json` in `home`, then `LOFIBOT_LOCAL_AGENTS`.
+   * `local-agents.json` in `home`, then `LKLBOT_LOCAL_AGENTS`.
    */
   localAgents?: LocalAgentSpec[]
   /** Owner-authored playbooks. Defaults to `skills/<id>/SKILL.md` in `home`. */
   skills?: SkillRegistry
   /**
    * Owner-configured browser errands. Defaults to `browser-errands.json` in
-   * `home`, then `LOFIBOT_BROWSER_ERRANDS`. Missing config leaves the browser
+   * `home`, then `LKLBOT_BROWSER_ERRANDS`. Missing config leaves the browser
    * tools off; `false` disables them explicitly. Malformed config or a missing
    * driver executable throws at startup.
    */
   browserErrands?: BrowserErrandConfig | false
   /**
    * Owner-defined recurring routines. Defaults to `routines.json` in `home`,
-   * then `LOFIBOT_ROUTINES`.
+   * then `LKLBOT_ROUTINES`.
    */
   routines?: RoutineSpec[]
   /**
@@ -213,27 +213,27 @@ export interface RuntimeOptions {
    * call by itself.
    */
   connectorApi?: GoogleWorkspaceApi
-  /** Local A2A address and mesh node id. Defaults to `LOFIBOT_INSTANCE_ID` or `local`. */
+  /** Local A2A address and mesh node id. Defaults to `LKLBOT_INSTANCE_ID` or `local`. */
   instanceId?: string
-  /** Worker slots this process advertises. Defaults to `LOFIBOT_MESH_CAPACITY` or 4. */
+  /** Worker slots this process advertises. Defaults to `LKLBOT_MESH_CAPACITY` or 4. */
   meshCapacity?: number
   /**
-   * Workers allowed to wait for a mesh slot. Defaults to `LOFIBOT_MESH_QUEUE`
+   * Workers allowed to wait for a mesh slot. Defaults to `LKLBOT_MESH_QUEUE`
    * or 100. `0` rejects instead of queueing.
    */
   meshQueue?: number
   /**
    * Max wait for remote `assignment_result` after dispatch is delivered.
-   * Overrides `LOFIBOT_REMOTE_RESULT_TIMEOUT_MS`.
+   * Overrides `LKLBOT_REMOTE_RESULT_TIMEOUT_MS`.
    */
   remoteResultTimeoutMs?: number
-  /** Extra Router shards. `LOFIBOT_SHARDS` JSON is merged in as well. */
+  /** Extra Router shards. `LKLBOT_SHARDS` JSON is merged in as well. */
   routerShards?: RouterShard[]
   /** T45 bake-off baseline: run one Worker chain with no Router turn. */
   singleSession?: boolean
   /**
-   * T16 deterministic admission rules. Overrides `LOFIBOT_ACTOR_ALLOWLIST`,
-   * `LOFIBOT_GROUP_ALLOWLIST`, and `LOFIBOT_DROP_SELF`.
+   * T16 deterministic admission rules. Overrides `LKLBOT_ACTOR_ALLOWLIST`,
+   * `LKLBOT_GROUP_ALLOWLIST`, and `LKLBOT_DROP_SELF`.
    */
   admission?: AdmissionRules
   /**
@@ -243,19 +243,19 @@ export interface RuntimeOptions {
    */
   slowPath?: SlowPathOptions
   /**
-   * Long-term memory retention. Overrides `LOFIBOT_MEMORY_MAX_ENTRIES` /
-   * `LOFIBOT_MEMORY_MAX_AGE_DAYS`; 0 disables that dimension.
+   * Long-term memory retention. Overrides `LKLBOT_MEMORY_MAX_ENTRIES` /
+   * `LKLBOT_MEMORY_MAX_AGE_DAYS`; 0 disables that dimension.
    */
   memoryRetention?: MemoryRetention
   /**
    * Optional semantic recall port. Defaults to the offline `HashedEmbedding`;
-   * `false` (or `LOFIBOT_SEMANTIC_RECALL=0`) keeps recall lexical-only.
+   * `false` (or `LKLBOT_SEMANTIC_RECALL=0`) keeps recall lexical-only.
    * A configured port never makes a network or model call by itself.
    */
   embeddings?: EmbeddingPort | false
   /**
    * Cosine floor for a semantic-only hit. Overrides
-   * `LOFIBOT_EMBEDDING_FLOOR`; defaults to 0.35 and is clamped to 0..1.
+   * `LKLBOT_EMBEDDING_FLOOR`; defaults to 0.35 and is clamped to 0..1.
    */
   embeddingFloor?: number
   /**
@@ -291,7 +291,7 @@ export interface SlowPathOptions {
 
 export type SlowPathMode = 'rules' | 'model'
 
-/** Lower/upper bound for `LOFIBOT_SLOW_PATH_TIMEOUT_MS`; outside is invalid. */
+/** Lower/upper bound for `LKLBOT_SLOW_PATH_TIMEOUT_MS`; outside is invalid. */
 export const MIN_SLOW_PATH_TIMEOUT_MS = 100
 export const MAX_SLOW_PATH_TIMEOUT_MS = 30_000
 
@@ -312,7 +312,7 @@ function resolveSlowPath(
   model: Model,
   log: Logger,
 ): ResolvedSlowPath {
-  const configuredMode = override?.mode ?? env.LOFIBOT_SLOW_PATH?.trim()
+  const configuredMode = override?.mode ?? env.LKLBOT_SLOW_PATH?.trim()
   let mode: SlowPathMode = 'rules'
   if (configuredMode === 'rules') {
     mode = 'rules'
@@ -325,7 +325,7 @@ function resolveSlowPath(
     return { mode, timeoutMs: DEFAULT_POLICY_TIMEOUT_MS }
   }
 
-  const rawTimeout = override?.timeoutMs ?? env.LOFIBOT_SLOW_PATH_TIMEOUT_MS?.trim()
+  const rawTimeout = override?.timeoutMs ?? env.LKLBOT_SLOW_PATH_TIMEOUT_MS?.trim()
   let timeoutMs = DEFAULT_POLICY_TIMEOUT_MS
   if (rawTimeout !== undefined && rawTimeout !== '') {
     const parsed = typeof rawTimeout === 'number' ? rawTimeout : Number(rawTimeout)
@@ -367,7 +367,7 @@ export const DEFAULT_MESH_QUEUE = 100
 const REMOTE_ENDING_REPORT_KINDS = new Set(['ready', 'failed', 'dropped', 'blocked', 'waiting'])
 
 /**
- * Parse `LOFIBOT_MEMORY_MAX_ENTRIES` / `LOFIBOT_MEMORY_MAX_AGE_DAYS` as
+ * Parse `LKLBOT_MEMORY_MAX_ENTRIES` / `LKLBOT_MEMORY_MAX_AGE_DAYS` as
  * non-negative integers. Empty, non-numeric, negative, or non-integer values
  * fall back to the documented defaults (1000 entries, 90 days). `0` disables
  * that dimension. Programmatic `memoryRetention` overrides win.
@@ -378,13 +378,13 @@ export function memoryRetentionFromEnv(
 ): Required<MemoryRetention> {
   return {
     maxEntries: override.maxEntries
-      ?? parseNonNegativeInt(env.LOFIBOT_MEMORY_MAX_ENTRIES, DEFAULT_MEMORY_MAX_ENTRIES),
+      ?? parseNonNegativeInt(env.LKLBOT_MEMORY_MAX_ENTRIES, DEFAULT_MEMORY_MAX_ENTRIES),
     maxAgeDays: override.maxAgeDays
-      ?? parseNonNegativeInt(env.LOFIBOT_MEMORY_MAX_AGE_DAYS, DEFAULT_MEMORY_MAX_AGE_DAYS),
+      ?? parseNonNegativeInt(env.LKLBOT_MEMORY_MAX_AGE_DAYS, DEFAULT_MEMORY_MAX_AGE_DAYS),
     coldMaxEntries: override.coldMaxEntries
-      ?? parseNonNegativeInt(env.LOFIBOT_MEMORY_COLD_MAX_ENTRIES, DEFAULT_MEMORY_COLD_MAX_ENTRIES),
+      ?? parseNonNegativeInt(env.LKLBOT_MEMORY_COLD_MAX_ENTRIES, DEFAULT_MEMORY_COLD_MAX_ENTRIES),
     coldMaxAgeDays: override.coldMaxAgeDays
-      ?? parseNonNegativeInt(env.LOFIBOT_MEMORY_COLD_MAX_AGE_DAYS, DEFAULT_MEMORY_COLD_MAX_AGE_DAYS),
+      ?? parseNonNegativeInt(env.LKLBOT_MEMORY_COLD_MAX_AGE_DAYS, DEFAULT_MEMORY_COLD_MAX_AGE_DAYS),
   }
 }
 
@@ -404,16 +404,16 @@ export function semanticRecallEnabled(
   override?: EmbeddingPort | false,
 ): boolean {
   if (override !== undefined) return override !== false
-  const value = env.LOFIBOT_SEMANTIC_RECALL?.trim().toLowerCase()
+  const value = env.LKLBOT_SEMANTIC_RECALL?.trim().toLowerCase()
   return !(value === '' || value === '0' || value === 'false' || value === 'off' || value === 'no')
 }
 
-/** `LOFIBOT_EMBEDDING_FLOOR` in [0,1]; invalid values use the default. */
+/** `LKLBOT_EMBEDDING_FLOOR` in [0,1]; invalid values use the default. */
 export function embeddingFloorFromEnv(
   env: NodeJS.ProcessEnv,
   override?: number,
 ): number {
-  const raw = override ?? (env.LOFIBOT_EMBEDDING_FLOOR?.trim() || undefined)
+  const raw = override ?? (env.LKLBOT_EMBEDDING_FLOOR?.trim() || undefined)
   const value = raw === undefined ? NaN : Number(raw)
   return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : DEFAULT_EMBEDDING_FLOOR
 }
@@ -450,13 +450,13 @@ export function admissionRulesFromEnv(
   return {
     actors: override.actors !== undefined
       ? normalizeIdList(override.actors)
-      : parseIdList(env.LOFIBOT_ACTOR_ALLOWLIST),
+      : parseIdList(env.LKLBOT_ACTOR_ALLOWLIST),
     groups: override.groups !== undefined
       ? normalizeIdList(override.groups)
-      : parseIdList(env.LOFIBOT_GROUP_ALLOWLIST),
+      : parseIdList(env.LKLBOT_GROUP_ALLOWLIST),
     dropSelf: override.dropSelf !== undefined
       ? normalizeIdList(override.dropSelf)
-      : parseIdList(env.LOFIBOT_DROP_SELF),
+      : parseIdList(env.LKLBOT_DROP_SELF),
   }
 }
 
@@ -746,10 +746,10 @@ export class Runtime {
     const baseEnv = opts.env ?? process.env
     rejectLegacyConfig(baseEnv)
     const restrictedTools = preflightToolPermissions(opts.home, baseEnv)
-    if (restrictedTools && (baseEnv.LOFIBOT_REMOTE_MESH?.trim() || requiredMeshCapabilities(baseEnv).length > 0)) {
+    if (restrictedTools && (baseEnv.LKLBOT_REMOTE_MESH?.trim() || requiredMeshCapabilities(baseEnv).length > 0)) {
       throw new UserError('restricted tool permissions do not support remote mesh execution')
     }
-    if (restrictedTools && baseEnv.LOFIBOT_GITHUB_WEBHOOK_PORT?.trim()) {
+    if (restrictedTools && baseEnv.LKLBOT_GITHUB_WEBHOOK_PORT?.trim()) {
       throw new UserError('restricted tool permissions do not support resident channel delivery')
     }
     // Owner-gated and off when `connectors.json` is absent. A malformed file
@@ -813,10 +813,10 @@ export class Runtime {
     const explicitSecrets = [...browserSecrets, ...connectorSecrets, ...vaultSecrets]
     const redact = runtimeRedactor({ discovered: secrets, explicit: explicitSecrets })
     const log = new RedactingLogger(redact)
-    if (mcpConfig.error) log.info(`[mcp] LOFIBOT_MCP_SERVERS ignored: ${mcpConfig.error}`)
+    if (mcpConfig.error) log.info(`[mcp] LKLBOT_MCP_SERVERS ignored: ${mcpConfig.error}`)
     const model = opts.model ?? createModelFromEnv(baseEnv)
     const models = { ...roleModelsFromEnv(baseEnv, model), ...(opts.models ?? {}) }
-    const rawContextBudget = baseEnv.LOFIBOT_CONTEXT_BUDGET
+    const rawContextBudget = baseEnv.LKLBOT_CONTEXT_BUDGET
     const configuredContextBudget = opts.contextBudget ?? (rawContextBudget ? JSON.parse(rawContextBudget) as Partial<ContextBudgetConfig> : undefined)
     for (const client of new Set([model, ...Object.values(models)])) {
       client.contextBudget = resolveContextBudget(configuredContextBudget ?? client.contextBudget)
@@ -849,7 +849,7 @@ export class Runtime {
       }
     }
     const metrics = new Metrics(opts.home)
-    const configuredSource = baseEnv.LOFIBOT_WORKSPACE_SOURCE_REPO?.trim()
+    const configuredSource = baseEnv.LKLBOT_WORKSPACE_SOURCE_REPO?.trim()
     // An explicitly configured source is kept verbatim so a bad value remains
     // an actionable clone error. The implicit cwd default is only usable when
     // it is actually a git repository; otherwise leave the workspace empty.
@@ -983,17 +983,17 @@ export class Runtime {
     const proactiveConfig = opts.proactive === undefined
       ? loadProactiveConfig(opts.home)
       : normalizeProactiveConfig(opts.proactive)
-    const instanceId = opts.instanceId?.trim() || baseEnv.LOFIBOT_INSTANCE_ID?.trim() || 'local'
-    const rawCapacity = opts.meshCapacity ?? Number(baseEnv.LOFIBOT_MESH_CAPACITY)
+    const instanceId = opts.instanceId?.trim() || baseEnv.LKLBOT_INSTANCE_ID?.trim() || 'local'
+    const rawCapacity = opts.meshCapacity ?? Number(baseEnv.LKLBOT_MESH_CAPACITY)
     const meshCapacity = Number.isSafeInteger(rawCapacity) && rawCapacity > 0 ? rawCapacity : 4
     const meshQueue = opts.meshQueue !== undefined
       ? normalizeQueueLimit(opts.meshQueue)
-      : parseNonNegativeInt(baseEnv.LOFIBOT_MESH_QUEUE, DEFAULT_MESH_QUEUE)
+      : parseNonNegativeInt(baseEnv.LKLBOT_MESH_QUEUE, DEFAULT_MESH_QUEUE)
     const routerShards = new RouterShardRegistry()
     routerShards.register({ id: 'default' })
     // Optional JSON config so CLI/demo users can shard without writing code:
-    // LOFIBOT_SHARDS='[{"id":"github","filter":"source:github"}]'
-    const configured = baseEnv.LOFIBOT_SHARDS
+    // LKLBOT_SHARDS='[{"id":"github","filter":"source:github"}]'
+    const configured = baseEnv.LKLBOT_SHARDS
     if (configured?.trim()) {
       try {
         const shards = JSON.parse(configured) as unknown
@@ -1001,7 +1001,7 @@ export class Runtime {
         for (const shard of shards) routerShards.register(shard as RouterShard)
         log.info(`[routing] shards configured count=${shards.length}`)
       } catch (error) {
-        log.info(`[routing] LOFIBOT_SHARDS ignored: ${error instanceof Error ? error.message : String(error)}`)
+        log.info(`[routing] LKLBOT_SHARDS ignored: ${error instanceof Error ? error.message : String(error)}`)
       }
     }
     for (const shard of opts.routerShards ?? []) routerShards.register(shard)
@@ -2057,11 +2057,11 @@ export class Runtime {
       const effective = models[role] ?? model
       return effective instanceof HttpOpenAI || effective instanceof HttpAnthropic ? effective : undefined
     }
-    const autoDream = !restrictedTools && baseEnv.LOFIBOT_AUTO_DREAM !== '0'
+    const autoDream = !restrictedTools && baseEnv.LKLBOT_AUTO_DREAM !== '0'
       && (memoryModelFor('router') || memoryModelFor('worker'))
       ? new AutoDream(
         store, memory, memoryModelFor, redact, line => log.info(line),
-        baseEnv.LOFIBOT_AUTO_DREAM_REVIEW === '1', baseEnv.LOFIBOT_AUTO_DREAM_FOCUS,
+        baseEnv.LKLBOT_AUTO_DREAM_REVIEW === '1', baseEnv.LKLBOT_AUTO_DREAM_FOCUS,
       )
       : undefined
     const tools = new ToolRegistry({
@@ -4074,7 +4074,7 @@ export class Runtime {
 }
 
 /**
- * `LOFIBOT_MCP_SERVERS` (or `RuntimeOptions.mcpServers`) is configuration, not
+ * `LKLBOT_MCP_SERVERS` (or `RuntimeOptions.mcpServers`) is configuration, not
  * code: malformed config is reported and ignored so a bad file cannot stop the
  * runtime from starting. The caller logs `error` once a logger exists.
  */
@@ -4084,7 +4084,7 @@ function mcpServersFromConfig(
 ): { configs: McpServerConfig[]; error?: string } {
   let value = raw
   if (value === undefined) {
-    const configured = env.LOFIBOT_MCP_SERVERS?.trim()
+    const configured = env.LKLBOT_MCP_SERVERS?.trim()
     if (!configured) return { configs: [] }
     value = configured
   }

@@ -5,7 +5,7 @@ import { expect, it } from 'vitest'
 import { Store } from '../src/store/sqlite.ts'
 
 it('commits a follow-up and its inbox event together', () => {
-  const home = mkdtempSync(join(tmpdir(), 'lofibot-follow-up-'))
+  const home = mkdtempSync(join(tmpdir(), 'lklbot-follow-up-'))
   const store = new Store(home)
   const timer = { id: 'check', ticketId: 'ticket_1', dueAt: 100, instruction: 'Check status' }
   try {
@@ -26,7 +26,7 @@ it('commits a follow-up and its inbox event together', () => {
 })
 
 it('cancels due follow-ups for closed tickets', () => {
-  const home = mkdtempSync(join(tmpdir(), 'lofibot-follow-up-'))
+  const home = mkdtempSync(join(tmpdir(), 'lklbot-follow-up-'))
   const store = new Store(home)
   try {
     store.scheduleFollowUp({ id: 'check', ticketId: 'closed', dueAt: 100, instruction: 'Check' })
@@ -40,7 +40,7 @@ it('cancels due follow-ups for closed tickets', () => {
 })
 
 it('keeps held tickets on their original timer slot until the hold clears', () => {
-  const home = mkdtempSync(join(tmpdir(), 'lofibot-follow-up-'))
+  const home = mkdtempSync(join(tmpdir(), 'lklbot-follow-up-'))
   const store = new Store(home)
   try {
     store.scheduleFollowUp({ id: 'check', ticketId: 'held', dueAt: 100, instruction: 'Check' })

@@ -1,15 +1,15 @@
-![LofiBot 横幅，绘有钴蓝色、亮黄绿色眼睛的吉祥物](docs/assets/lofibot-banner.png)
+# lklBot
 
-# LofiBot
+> lklBot 是基于 [LofiSu/LofiBot](https://github.com/LofiSu/LofiBot) 的个人衍生项目，由 Kanlin Liu 维护。保留原项目版权、提交历史和 MIT 许可证。详见[改动与迁移说明](docs/FORK.md)。
 
 [English](README.md) · 简体中文
 
-LofiBot 是一个在本地运行的个人 AI 助手。它能跨会话记住上下文、处理定时任务，并提供原生桌面客户端。TypeScript 运行时把消息交给后台 Worker，用 SQLite 保存状态，再通过桌面端、CLI 和已连接的信道回复用户。
+lklBot 是一个在本地运行的个人 AI 助手。它能跨会话记住上下文、处理定时任务，并提供原生桌面客户端。TypeScript 运行时把消息交给后台 Worker，用 SQLite 保存状态，再通过桌面端、CLI 和已连接的信道回复用户。
 
 ## 主要能力
 
 - **对话与执行：** Router 接收消息并分派任务。Worker 在独立的 async ReAct 会话中执行任务，再把结果交回 Router；Router 通过持久化 Outbox 投递需要展示的回复。
-- **跨会话记忆：** LofiBot 按作用域保存会话记录、可编辑笔记、互链主题页和有限的启动上下文。自动整理记忆时，它会先核对来源，再发布新版本。
+- **跨会话记忆：** lklBot 按作用域保存会话记录、可编辑笔记、互链主题页和有限的启动上下文。自动整理记忆时，它会先核对来源，再发布新版本。
 - **定时任务：** 常驻进程处理定时例程和信道事件，Watchdog 检查长时间没有进展的任务。
 - **原生桌面端：** Rust/Rune 客户端保存会话和草稿，显示流式回复、任务与审批，并提供项目终端。
 - **工具与控制：** 任务可以使用沙箱工具、可选 MCP 服务和本地专业 Agent；敏感操作可以交给所有者审批。
@@ -20,20 +20,20 @@ LofiBot 是一个在本地运行的个人 AI 助手。它能跨会话记住上�
 需要 Node.js 22.15+、pnpm 和 OpenAI 兼容模型。将下列示例值替换成你的模型配置。
 
 ```bash
-git clone https://github.com/LofiSu/LofiBot.git
-cd LofiBot
+git clone https://github.com/KanlinLiu/lklBot.git
+cd lklBot
 pnpm install
-export LOFIBOT_API_BASE=https://models.example/v1
-export LOFIBOT_API_KEY=your-key
-export LOFIBOT_API_MODEL=your-model-id
-pnpm lofibot init
-pnpm lofibot chat "总结当前未关闭的任务"
-pnpm lofibot tasks
+export LKLBOT_API_BASE=https://models.example/v1
+export LKLBOT_API_KEY=your-key
+export LKLBOT_API_MODEL=your-model-id
+pnpm lklbot init
+pnpm lklbot chat "总结当前未关闭的任务"
+pnpm lklbot tasks
 ```
 
-包名、可执行命令和源码运行命令都是 `lofibot`。配置变量以 `LOFIBOT_*` 开头。
+包名、可执行命令和源码运行命令都是 `lklbot`。配置变量以 `LKLBOT_*` 开头。
 
-更换模型服务商或迁移已有安装，请看[安装指南](docs/zh/install.md)。同时启用飞书和 iMessage 时，先运行 `pnpm lofibot channels check`，再运行 `pnpm lofibot serve --imessage --feishu`。详细配置和 GitHub 接入见[信道文档](docs/REAL_CHANNELS.md)。
+更换模型服务商或迁移已有安装，请看[安装指南](docs/zh/install.md)。同时启用飞书和 iMessage 时，先运行 `pnpm lklbot channels check`，再运行 `pnpm lklbot serve --imessage --feishu`。详细配置和 GitHub 接入见[信道文档](docs/REAL_CHANNELS.md)。
 
 要在原生窗口中和 Agent 聊天，请参阅 [Rune 桌面客户端](desktop/README.md)。它使用同一套 Agent 运行时，也可以离线生成界面预览。
 
@@ -76,7 +76,7 @@ flowchart TD
 
 Worker 把执行结果交给 Router，Router 负责生成回复，再由 Outbox 投递。定时事件和信道消息从同一个入口进入系统。
 
-LofiBot 会在授权范围内跨会话复用笔记，并自动整理记忆。运行 `pnpm lofibot memory` 查看索引，运行 `pnpm lofibot memory archive` 查看历史快照。[记忆架构详解](docs/ANTHROPIC_AGENT_MEMORY.md)
+lklBot 会在授权范围内跨会话复用笔记，并自动整理记忆。运行 `pnpm lklbot memory` 查看索引，运行 `pnpm lklbot memory archive` 查看历史快照。[记忆架构详解](docs/ANTHROPIC_AGENT_MEMORY.md)
 
 [架构说明](docs/zh/architecture.md) · [模块参考](docs/MODULES.md) · [安全说明](docs/zh/safety.md) · [MIT 许可证](LICENSE)
 

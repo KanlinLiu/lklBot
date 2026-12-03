@@ -21,7 +21,7 @@ afterEach(() => {
 })
 
 function tempHome(): string {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-lifecycle-persistence-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-lifecycle-persistence-'))
   homes.push(home)
   return home
 }

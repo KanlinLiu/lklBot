@@ -1,6 +1,6 @@
 # Release process
 
-lofibot releases are **source/tarball releases from GitHub**. There is no
+lklbot releases are **source/tarball releases from GitHub**. There is no
 npm registry publish step, no registry token, and no secret in the release
 workflow. A release is a reviewed version bump, a green offline check, a
 tarball built from the tagged commit, and a GitHub release attached to that
@@ -74,9 +74,9 @@ From a clean checkout of the release commit, with Node 22 and pnpm 10:
 pnpm install --frozen-lockfile
 pnpm lint
 git fetch --no-tags --depth=1 origin main
-LOFIBOT_FORMAT_BASE=origin/main pnpm format:check
+LKLBOT_FORMAT_BASE=origin/main pnpm format:check
 pnpm typecheck
-CI=true LOFIBOT_ALLOW_MOCK_FIXTURE=1 npx vitest run
+CI=true LKLBOT_ALLOW_MOCK_FIXTURE=1 npx vitest run
 pnpm build
 npx tsx scripts/release-check.ts
 ```
@@ -84,7 +84,7 @@ npx tsx scripts/release-check.ts
 `scripts/release-check.ts` fails with an actionable message when:
 
 - `package.json` has no semver `version`;
-- `bin.lofibot` is not `./dist/cli/main.js`;
+- `bin.lklbot` is not `./dist/cli/main.js`;
 - `files` does not include `dist`;
 - `dist/cli/main.js` or the runtime rules asset is missing (run `pnpm build`);
 - `npm pack --dry-run --json` fails, ships no `dist/`, or omits the entry
@@ -96,14 +96,14 @@ historical `dist/channels/rules.json` layout.
 ## 4. Build and inspect the tarball
 
 ```bash
-rm -f lofibot-*.tgz
+rm -f lklbot-*.tgz
 npm pack --json | tee release-pack.json
-tar -tzf lofibot-*.tgz | sort
+tar -tzf lklbot-*.tgz | sort
 ```
 
 Confirm the tarball contains `package.json`, `dist/cli/main.js`, the rules
 asset, `README.md`, `README.zh-CN.md`, `LICENSE`, and the docs listed in
-`package.json` `files`. Confirm it contains no `.lofibot/`, no test files,
+`package.json` `files`. Confirm it contains no `.lklbot/`, no test files,
 no secrets, and no machine-specific path.
 
 ## 5. Tag and publish the GitHub release
@@ -112,11 +112,11 @@ Use an annotated tag on the exact commit that passed the gate:
 
 ```bash
 VERSION="$(node -p "require('./package.json').version")"
-git tag -a "v${VERSION}" -m "lofibot v${VERSION}"
+git tag -a "v${VERSION}" -m "lklbot v${VERSION}"
 git push origin "v${VERSION}"
 
-gh release create "v${VERSION}" ./lofibot-"${VERSION}".tgz \
-  --title "lofibot v${VERSION}" \
+gh release create "v${VERSION}" ./lklbot-"${VERSION}".tgz \
+  --title "lklbot v${VERSION}" \
   --notes-file CHANGELOG.md
 ```
 
@@ -131,14 +131,14 @@ Test the tarball, not the working tree, in a temporary prefix and state home:
 ```bash
 PREFIX="$(mktemp -d)"
 STATE="$(mktemp -d)"
-npm install --prefix "$PREFIX" ./lofibot-*.tgz
+npm install --prefix "$PREFIX" ./lklbot-*.tgz
 
-"$PREFIX/node_modules/.bin/lofibot" --help
-LOFIBOT_HOME="$STATE" "$PREFIX/node_modules/.bin/lofibot" init
-LOFIBOT_HOME="$STATE" "$PREFIX/node_modules/.bin/lofibot" status
+"$PREFIX/node_modules/.bin/lklbot" --help
+LKLBOT_HOME="$STATE" "$PREFIX/node_modules/.bin/lklbot" init
+LKLBOT_HOME="$STATE" "$PREFIX/node_modules/.bin/lklbot" status
 
 # If the backup/restore CLI integration is present in this release:
-LOFIBOT_HOME="$STATE" "$PREFIX/node_modules/.bin/lofibot" \
+LKLBOT_HOME="$STATE" "$PREFIX/node_modules/.bin/lklbot" \
   backup --out "$STATE/smoke-backup.db"
 ```
 

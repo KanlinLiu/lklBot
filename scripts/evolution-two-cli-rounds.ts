@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Two independent OS CLI processes + LABEL synthetic dataset (temp).
- * Evidence log: /tmp/lofibot-evolution-cli-demo-<ts>.jsonl
+ * Evidence log: /tmp/lklbot-evolution-cli-demo-<ts>.jsonl
  */
 import fs from 'node:fs'
 import os from 'node:os'
@@ -11,24 +11,24 @@ import { fileURLToPath } from 'node:url'
 import { writeSynthDataset } from '../src/evolution/synth-fixture.ts'
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const logPath = path.join(os.tmpdir(), `lofibot-evolution-cli-demo-${Date.now()}.jsonl`)
-const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-evo-cli-home-'))
-const datasetRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-evo-synth-'))
+const logPath = path.join(os.tmpdir(), `lklbot-evolution-cli-demo-${Date.now()}.jsonl`)
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-evo-cli-home-'))
+const datasetRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-evo-synth-'))
 writeSynthDataset(datasetRoot)
 
 function append(obj: unknown) {
   fs.appendFileSync(logPath, JSON.stringify(obj) + '\n', 'utf8')
 }
 
-function lofibot(args: string[], roundLabel: string) {
+function lklbot(args: string[], roundLabel: string) {
   const cmd = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
-  const child = spawnSync(cmd, ['lofibot', 'evolution', ...args], {
+  const child = spawnSync(cmd, ['lklbot', 'evolution', ...args], {
     cwd: repoRoot,
     env: {
       ...process.env,
-      LOFIBOT_HOME: home,
+      LKLBOT_HOME: home,
       CI: 'true',
-      LOFIBOT_ALLOW_MOCK_FIXTURE: '1',
+      LKLBOT_ALLOW_MOCK_FIXTURE: '1',
     },
     encoding: 'utf8',
     maxBuffer: 8 * 1024 * 1024,
@@ -55,7 +55,7 @@ function lofibot(args: string[], roundLabel: string) {
 
 append({ step: 'init', home, datasetRoot, logPath, parentPid: process.pid })
 
-const r1 = lofibot([
+const r1 = lklbot([
   'run',
   '--dataset',
   datasetRoot,
@@ -66,7 +66,7 @@ const r1 = lofibot([
   '1',
 ], 'round1_cli_process') as { candidates?: Array<Record<string, unknown>>; runId?: string }
 
-const r2 = lofibot([
+const r2 = lklbot([
   'run',
   '--dataset',
   datasetRoot,
@@ -98,32 +98,32 @@ const picked = pickWinner(r2 as Parameters<typeof pickWinner>[0], r1 as Paramete
 if (!picked) throw new Error('no evaluated candidate for freeze')
 const { winner, report: winReport } = picked
 
-lofibot(['freeze', winner.candidateId, '--run', winReport.runId!], 'freeze_cli_process')
-const fin = lofibot(['finalize', winner.candidateId, '--dataset', datasetRoot], 'finalize_cli_process')
+lklbot(['freeze', winner.candidateId, '--run', winReport.runId!], 'freeze_cli_process')
+const fin = lklbot(['finalize', winner.candidateId, '--dataset', datasetRoot], 'finalize_cli_process')
 
 try {
-  lofibot(['finalize', winner.candidateId, '--dataset', datasetRoot], 'finalize_retry_rejected')
+  lklbot(['finalize', winner.candidateId, '--dataset', datasetRoot], 'finalize_retry_rejected')
 } catch (error) {
   append({ step: 'finalize_retry_rejected', error: String(error) })
 }
 
 try {
-  lofibot(['run', '--dataset', datasetRoot], 'search_after_freeze_rejected')
+  lklbot(['run', '--dataset', datasetRoot], 'search_after_freeze_rejected')
 } catch (error) {
   append({ step: 'search_after_freeze_rejected', error: String(error) })
 }
 
-const prevGate = process.env.LOFIBOT_USE_PROMOTED_DELIVER_GATE
-process.env.LOFIBOT_USE_PROMOTED_DELIVER_GATE = '1'
+const prevGate = process.env.LKLBOT_USE_PROMOTED_DELIVER_GATE
+process.env.LKLBOT_USE_PROMOTED_DELIVER_GATE = '1'
 try {
-  const approve = lofibot(['approve', winReport.runId!, winner.candidateId], 'approve_cli_process')
-  const status = lofibot(['status'], 'status_promoted')
-  lofibot(['rollback'], 'rollback_cli_process')
-  const statusAfter = lofibot(['status'], 'status_after_rollback')
+  const approve = lklbot(['approve', winReport.runId!, winner.candidateId], 'approve_cli_process')
+  const status = lklbot(['status'], 'status_promoted')
+  lklbot(['rollback'], 'rollback_cli_process')
+  const statusAfter = lklbot(['status'], 'status_after_rollback')
   append({ step: 'promotion_cycle', approve, status, statusAfter })
 } finally {
-  if (prevGate === undefined) delete process.env.LOFIBOT_USE_PROMOTED_DELIVER_GATE
-  else process.env.LOFIBOT_USE_PROMOTED_DELIVER_GATE = prevGate
+  if (prevGate === undefined) delete process.env.LKLBOT_USE_PROMOTED_DELIVER_GATE
+  else process.env.LKLBOT_USE_PROMOTED_DELIVER_GATE = prevGate
 }
 
 append({

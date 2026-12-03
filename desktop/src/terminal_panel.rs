@@ -246,7 +246,7 @@ impl Panel {
         }
         for terminal in self.tabs.iter().map(|tab| &tab.terminal).chain(&self.closing) {
             if !terminal.wait_closed(deadline.saturating_duration_since(std::time::Instant::now())) {
-                eprintln!("LofiBot shell did not finish before shutdown.");
+                eprintln!("lklBot shell did not finish before shutdown.");
             }
         }
         self.tabs.clear();
@@ -398,7 +398,7 @@ pub(crate) fn view(chat: &Chat, theme: Theme) -> Option<El> {
     }
     if panel.layout_unavailable {
         return Some(col().key("project-terminal-panel").w_full().h(54.0).padding(8.0)
-            .child(text("Terminal layout is unavailable. If another LofiBot window owns it, close that window and retry.").font(type_::LABEL))
+            .child(text("Terminal layout is unavailable. If another lklBot window owns it, close that window and retry.").font(type_::LABEL))
             .child(project_button(project, "retry-project-terminal", "Retry", theme, |chat, _| {
                 chat.terminal.claim_layout();
                 if !chat.terminal.layout_unavailable {
@@ -674,7 +674,7 @@ mod tests {
     #[test]
     fn a_waiting_window_reloads_layout_after_the_owner_closes() {
         let home = std::env::temp_dir().join(format!(
-            "lofibot-terminal-handoff-{}-{}", std::process::id(),
+            "lklbot-terminal-handoff-{}-{}", std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos(),
         ));
         let root = home.join("checkout");
@@ -748,7 +748,7 @@ mod tests {
         use std::time::{Duration, Instant};
 
         let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let temp = std::env::temp_dir().join(format!("lofibot-terminal-tabs-{}-{stamp}", std::process::id()));
+        let temp = std::env::temp_dir().join(format!("lklbot-terminal-tabs-{}-{stamp}", std::process::id()));
         std::fs::create_dir(&temp).unwrap();
         struct Temp(PathBuf);
         impl Drop for Temp {

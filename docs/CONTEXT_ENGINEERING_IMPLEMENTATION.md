@@ -1,4 +1,4 @@
-# LofiBot Context Engineering System Implementation Plan
+# lklBot Context Engineering System Implementation Plan
 
 **Goal:** Build bounded, recoverable model context for Always-on agents without merging session compaction into cross-session memory.
 
@@ -150,15 +150,15 @@ No SQL schema version or migration. New IDs, parent IDs, timestamps, spill previ
 
 System/role instructions, current task/request and original tool batches are mandatory. The bound Ticket goal, authorization scope, human guidance and state are reloaded independently on each step and cannot be removed by a generated summary. A valid execution summary precedes recent history as explicitly untrusted reference data. Curated navigation plus task-selected Notes/Wiki/hybrid references are optional and dropped whole when needed. Tools, argument JSON, result JSON, framing and revalidated images all enter the budget. Output and safety reserves remain unavailable to input.
 
-Runtime accepts `RuntimeOptions.contextBudget`. Standalone provider clients and Runtime read `LOFIBOT_CONTEXT_BUDGET`, for example:
+Runtime accepts `RuntimeOptions.contextBudget`. Standalone provider clients and Runtime read `LKLBOT_CONTEXT_BUDGET`, for example:
 
 ```sh
-LOFIBOT_CONTEXT_BUDGET='{"contextWindowTokens":32000,"reservedOutputTokens":4000,"safetyMarginTokens":2000,"targetInputTokens":22000,"keepRecentTokens":4000,"maxSummaryTokens":2000}' pnpm lofibot serve
+LKLBOT_CONTEXT_BUDGET='{"contextWindowTokens":32000,"reservedOutputTokens":4000,"safetyMarginTokens":2000,"targetInputTokens":22000,"keepRecentTokens":4000,"maxSummaryTokens":2000}' pnpm lklbot serve
 ```
 
 The 200K configuration is a configurable example default, not automatic discovery of an unknown model's actual capacity. Operators must configure the actual model/window/output limits. Native provider tokenizers can be supplied through the port; the included fallback is a conservative UTF-8 byte bound, not a learned tokenizer.
 
-Manual operation uses `lofibot compact --session <id> --focus <text>` or `/compact --session <id>`. It uses only Store, Journal and the summarizer, rejects running sessions, and never initializes MCP/execution adapters. In-process callers use the serialized `Harness.compact` API. A raw `/compact` turn also requests compaction at the next safe boundary.
+Manual operation uses `lklbot compact --session <id> --focus <text>` or `/compact --session <id>`. It uses only Store, Journal and the summarizer, rejects running sessions, and never initializes MCP/execution adapters. In-process callers use the serialized `Harness.compact` API. A raw `/compact` turn also requests compaction at the next safe boundary.
 
 ### 6. Memory integration and evidence retrieval
 
@@ -248,14 +248,14 @@ Updated deterministic 500-step fixture: 4,621 ms, 37 compactions, maximum estima
 To enable a learned embedding service, set these in the Runtime environment:
 
 ```sh
-LOFIBOT_EMBEDDING_PROVIDER=openai
-LOFIBOT_EMBEDDING_BASE=https://your-embedding-service.example/v1
-LOFIBOT_EMBEDDING_MODEL=your-model-id
-LOFIBOT_EMBEDDING_API_KEY=your-service-key
-LOFIBOT_EMBEDDING_TIMEOUT_MS=15000
+LKLBOT_EMBEDDING_PROVIDER=openai
+LKLBOT_EMBEDDING_BASE=https://your-embedding-service.example/v1
+LKLBOT_EMBEDDING_MODEL=your-model-id
+LKLBOT_EMBEDDING_API_KEY=your-service-key
+LKLBOT_EMBEDDING_TIMEOUT_MS=15000
 ```
 
-`LOFIBOT_EMBEDDING_DIMENSIONS` is optional (1–4096). `LOFIBOT_EMBEDDING_FLOOR` retains the configurable cosine floor; `LOFIBOT_SEMANTIC_RECALL=0` disables retrieval vectors. Explicit `RuntimeOptions.embeddings` still wins. Incomplete explicit HTTP configuration fails at startup; absent configuration keeps the offline hashed default and makes no network requests. Production credentials/endpoints are never silently inferred from chat-model credentials, and the evaluation does not install a permanent service or change a running deployment.
+`LKLBOT_EMBEDDING_DIMENSIONS` is optional (1–4096). `LKLBOT_EMBEDDING_FLOOR` retains the configurable cosine floor; `LKLBOT_SEMANTIC_RECALL=0` disables retrieval vectors. Explicit `RuntimeOptions.embeddings` still wins. Incomplete explicit HTTP configuration fails at startup; absent configuration keeps the offline hashed default and makes no network requests. Production credentials/endpoints are never silently inferred from chat-model credentials, and the evaluation does not install a permanent service or change a running deployment.
 
 The SQLite cache retains unchanged vectors across updates and reopen. Full redacted source content plus the embedding-prefix policy determines invalidation; model input uses a deterministic 24K-character prefix, including path, to bound cost without allowing one large valid Note to disable the entire scope. Pending drafts and foreign scopes are excluded. Remote preparation currently serves active Notes/Wiki/Claims retrieval; legacy synchronous LTM remains a compatibility path and degrades to lexical recall on unprepared vectors.
 

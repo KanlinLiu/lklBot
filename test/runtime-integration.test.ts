@@ -22,10 +22,10 @@ afterEach(async () => {
 
 function isolatedEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env, ...extra }
-  delete env.LOFIBOT_ALLOW_MOCK_FIXTURE
-  delete env.LOFIBOT_ROUTER_MODEL
-  delete env.LOFIBOT_WORKER_MODEL
-  delete env.LOFIBOT_WATCHDOG_MODEL
+  delete env.LKLBOT_ALLOW_MOCK_FIXTURE
+  delete env.LKLBOT_ROUTER_MODEL
+  delete env.LKLBOT_WORKER_MODEL
+  delete env.LKLBOT_WATCHDOG_MODEL
   return env
 }
 
@@ -52,7 +52,7 @@ function shardedTicket(
   runtime.engine.receive(imTrigger({
     id,
     thread,
-    text: '@lofibot please fix the login timeout on checkout',
+    text: '@lklbot please fix the login timeout on checkout',
   }), { shards })
   const decision = runtime.engine.evaluateDue()[0]
   if (!decision?.ticketId) throw new Error('expected a ticket')
@@ -125,7 +125,7 @@ describe('Runtime service integration', () => {
     const owner = imTrigger({
       id: 'connector-runtime-owner',
       thread: 'connector-runtime-owner',
-      text: '@lofibot please keep this thread available',
+      text: '@lklbot please keep this thread available',
       at: new Date(at).toISOString(),
     })
     expect(runtime.ingest(owner)).toBe('stored')
@@ -192,7 +192,7 @@ describe('Runtime service integration', () => {
       const seed = imTrigger({
         id: `trg_seed_${threadId}`,
         thread: threadId,
-        text: '@lofibot please fix the login timeout',
+        text: '@lklbot please fix the login timeout',
       })
       runtime.engine.receive(seed)
       const decision = runtime.engine.evaluateDue()[0]
@@ -270,7 +270,7 @@ describe('Runtime service integration', () => {
   it('keeps ambiguous legacy A/B partial fanout incomplete without rerouting', () => {
     const runtime = start()
     const threadId = 'recovery/legacy-partial-a-b'
-    const seed = imTrigger({ id: 'trg_legacy_ab_seed', thread: threadId, text: '@lofibot fix this timeout' })
+    const seed = imTrigger({ id: 'trg_legacy_ab_seed', thread: threadId, text: '@lklbot fix this timeout' })
     runtime.engine.receive(seed)
     const evaluated = runtime.engine.evaluateDue()[0]!
     const ticketA = runtime.store.getDoc<Ticket>('ticket', evaluated.ticketId!)!
@@ -304,7 +304,7 @@ describe('Runtime service integration', () => {
       const seed = imTrigger({
         id: `trg_${scenario.name}_eval_seed`,
         thread: threadId,
-        text: '@lofibot please fix the timeout issue',
+        text: '@lklbot please fix the timeout issue',
       })
       runtime.engine.receive(seed)
       const decision = runtime.engine.evaluateDue()[0]
@@ -349,7 +349,7 @@ describe('Runtime service integration', () => {
     const seed = imTrigger({
       id: 'trg_atomic_seed',
       thread: threadId,
-      text: '@lofibot please fix the login timeout',
+      text: '@lklbot please fix the login timeout',
     })
     runtime.engine.receive(seed)
     const decision = runtime.engine.evaluateDue()[0]
@@ -412,15 +412,15 @@ describe('Runtime service integration', () => {
   it('routes a trigger to a shard, runs that router session, and places the worker on the mesh', async () => {
     const runtime = start({
       env: isolatedEnv({
-        LOFIBOT_INSTANCE_ID: 'alpha',
-        LOFIBOT_SHARDS: JSON.stringify([{ id: 'im', filter: 'source:im', priority: 10 }]),
+        LKLBOT_INSTANCE_ID: 'alpha',
+        LKLBOT_SHARDS: JSON.stringify([{ id: 'im', filter: 'source:im', priority: 10 }]),
       }),
     })
     expect(runtime.log.text()).toContain('[routing] shards configured count=1')
     runtime.ingest(imTrigger({
       id: 'trg_shard',
       thread: 'topic/shard',
-      text: '@lofibot please fix the login timeout on checkout',
+      text: '@lklbot please fix the login timeout on checkout',
     }))
     await runtime.jobsSettled()
 
@@ -494,7 +494,7 @@ describe('Runtime service integration', () => {
     const runtime = start({
       model,
       env: isolatedEnv({
-        LOFIBOT_SHARDS: JSON.stringify([
+        LKLBOT_SHARDS: JSON.stringify([
           { id: 'ci', filter: 'source:im,text:timeout', priority: 5 },
           { id: 'topic', filter: 'thread:topic/overlap', priority: 5 },
           { id: 'later', filter: 'source:im', priority: 1 },
@@ -506,7 +506,7 @@ describe('Runtime service integration', () => {
     runtime.ingest(imTrigger({
       id: 'trg_overlap',
       thread: 'topic/overlap',
-      text: '@lofibot please fix the login timeout on checkout',
+      text: '@lklbot please fix the login timeout on checkout',
     }))
     await runtime.jobsSettled()
 
@@ -698,12 +698,12 @@ describe('Runtime service integration', () => {
   })
 
   it('ignores malformed shard config instead of failing startup', () => {
-    const runtime = start({ env: isolatedEnv({ LOFIBOT_SHARDS: 'not-json' }) })
-    expect(runtime.log.text()).toContain('LOFIBOT_SHARDS ignored')
+    const runtime = start({ env: isolatedEnv({ LKLBOT_SHARDS: 'not-json' }) })
+    expect(runtime.log.text()).toContain('LKLBOT_SHARDS ignored')
     expect(runtime.routerShards.route(imTrigger({
       id: 'trg_cfg',
       thread: 'topic/cfg',
-      text: '@lofibot please fix the login timeout',
+      text: '@lklbot please fix the login timeout',
     }))).toEqual(['default'])
   })
 
@@ -712,7 +712,7 @@ describe('Runtime service integration', () => {
     const indexes: string[] = []
     const runtime = start({ model: reportingModel(prompts, indexes) })
     const send = (id: string, thread: string) => runtime.ingest(imTrigger({
-      id, thread, text: '@lofibot please fix the login timeout on checkout',
+      id, thread, text: '@lklbot please fix the login timeout on checkout',
     }))
     send('trg_mem_1', 'topic/mem')
     await runtime.jobsSettled()
@@ -756,7 +756,7 @@ describe('Runtime service integration', () => {
     runtime.ingest(imTrigger({
       id: 'trg_shell',
       thread: 'topic/shell',
-      text: '@lofibot please fix the login timeout on checkout',
+      text: '@lklbot please fix the login timeout on checkout',
     }))
     await runtime.jobsSettled()
 
@@ -766,9 +766,9 @@ describe('Runtime service integration', () => {
   })
 
   it('turns a local A2A envelope into a normal filtered trigger', async () => {
-    const runtime = start({ env: isolatedEnv({ LOFIBOT_INSTANCE_ID: 'alpha' }) })
+    const runtime = start({ env: isolatedEnv({ LKLBOT_INSTANCE_ID: 'alpha' }) })
     const delivery = runtime.sendA2A('alpha', {
-      text: '@lofibot please fix the login timeout on checkout',
+      text: '@lklbot please fix the login timeout on checkout',
       thread: 'a2a/thread-1',
     })
     expect(delivery.status).toBe('delivered')
@@ -791,7 +791,7 @@ describe('Runtime service integration', () => {
     runtime.ingest(imTrigger({
       id: 'trg_shell_live',
       thread: 'topic/shell-live',
-      text: '@lofibot please fix the login timeout on checkout',
+      text: '@lklbot please fix the login timeout on checkout',
     }))
     await runtime.jobsSettled()
     const ticket = runtime.store.listDocs<Ticket>('ticket')[0]!
@@ -819,7 +819,7 @@ describe('Runtime service integration', () => {
     dual.ingest(imTrigger({
       id: 'trg_dual',
       thread: 'topic/dual',
-      text: '@lofibot please fix the login timeout on checkout',
+      text: '@lklbot please fix the login timeout on checkout',
     }))
     await dual.jobsSettled()
 
@@ -827,7 +827,7 @@ describe('Runtime service integration', () => {
     single.ingest(imTrigger({
       id: 'trg_single',
       thread: 'topic/single',
-      text: '@lofibot please fix the login timeout on checkout',
+      text: '@lklbot please fix the login timeout on checkout',
     }))
     await single.jobsSettled()
 

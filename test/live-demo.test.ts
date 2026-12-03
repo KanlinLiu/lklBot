@@ -14,11 +14,11 @@ function detectLive(): boolean {
   }
 }
 
-const forceOffline = process.env.LOFIBOT_ALLOW_MOCK_FIXTURE === '1' || process.env.CI === 'true'
+const forceOffline = process.env.LKLBOT_ALLOW_MOCK_FIXTURE === '1' || process.env.CI === 'true'
 const hasLive = !forceOffline && detectLive()
 
 describe.skipIf(!hasLive)('live model demo (real API)', () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-live-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-live-'))
 
   afterAll(() => {
     fs.rmSync(home, { recursive: true, force: true })

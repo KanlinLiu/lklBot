@@ -216,7 +216,7 @@ impl Default for Chat {
             state: workspace::BotState::Idle,
             avatars: None,
             waker: None,
-            conversation: std::env::var("LOFIBOT_DESKTOP_CONVERSATION").unwrap_or_else(|_| "local".into()),
+            conversation: std::env::var("LKLBOT_DESKTOP_CONVERSATION").unwrap_or_else(|_| "local".into()),
             conversations: Vec::new(),
             projects: None,
             project_events: None,
@@ -1120,7 +1120,7 @@ impl Chat {
         };
         let path = self.projects.as_ref().map(|catalog| catalog.path().to_owned());
         let (send, receive) = std::sync::mpsc::channel();
-        let started = rune::task::spawn("lofibot-projects", move || {
+        let started = rune::task::spawn("lklbot-projects", move || {
             let catalog = match path {
                 Some(path) => projects::ProjectCatalog::open(path),
                 None => projects::ProjectCatalog::open_default(),
@@ -1330,8 +1330,8 @@ impl Chat {
         self.test_notifications.push(message.into());
         #[cfg(all(target_os = "macos", not(test)))]
         {
-            let id = format!("lofibot-{}-{event}", self.conversation);
-            rune_notify::post(&rune_notify::Notification::new(id, "LofiBot").body(message));
+            let id = format!("lklbot-{}-{event}", self.conversation);
+            rune_notify::post(&rune_notify::Notification::new(id, "lklBot").body(message));
         }
         #[cfg(any(not(target_os = "macos"), test))]
         let _ = (event, message);
@@ -1393,7 +1393,7 @@ impl Chat {
         if let Some(drafts) = self.drafts.take()
             && drafts.finish().is_err()
         {
-            eprintln!("LofiBot draft flush did not complete before shutdown.");
+            eprintln!("lklBot draft flush did not complete before shutdown.");
         }
         self.requests.take();
         self.shutdown.request();
@@ -1502,7 +1502,7 @@ fn main() {
                 match bridge::agent_home() {
                     Ok(home) => chat.restore_desktop_profile(
                         home,
-                        std::env::var_os("LOFIBOT_DESKTOP_CONVERSATION").is_some(),
+                        std::env::var_os("LKLBOT_DESKTOP_CONVERSATION").is_some(),
                         waker.clone(),
                     ),
                     Err(_) => {
@@ -1515,7 +1515,7 @@ fn main() {
             }
         }),
         poll: Some(Chat::poll),
-        ..AppSpec::new("LofiBot", (1280.0, 724.0), Chat::default, workspace::view)
+        ..AppSpec::new("lklBot", (1280.0, 724.0), Chat::default, workspace::view)
     })
     .on_focus(|chat, focused, _| chat.window_focused = focused)
     .on_ime(terminal_ime)
@@ -1582,7 +1582,7 @@ mod tests {
         }
 
         let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-        let temp = Temp(std::env::temp_dir().join(format!("lofibot-files-ui-{}-{nonce}", std::process::id())));
+        let temp = Temp(std::env::temp_dir().join(format!("lklbot-files-ui-{}-{nonce}", std::process::id())));
         let first = temp.0.join("first");
         let second = temp.0.join("second");
         std::fs::create_dir_all(first.join("src")).unwrap();
@@ -1646,7 +1646,7 @@ mod tests {
             }
         }
         let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-        let temp = Temp(std::env::temp_dir().join(format!("lofibot-task-changes-{}-{nonce}", std::process::id())));
+        let temp = Temp(std::env::temp_dir().join(format!("lklbot-task-changes-{}-{nonce}", std::process::id())));
         let home = temp.0.canonicalize().unwrap_or_else(|_| temp.0.clone());
         let project = home.join("project");
         let other = home.join("other");
@@ -1726,7 +1726,7 @@ mod tests {
             }
         }
         let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-        let temp = Temp(std::env::temp_dir().join(format!("lofibot-git-ui-{}-{nonce}", std::process::id())));
+        let temp = Temp(std::env::temp_dir().join(format!("lklbot-git-ui-{}-{nonce}", std::process::id())));
         let first = temp.0.join("first");
         let second = temp.0.join("second");
         for root in [&first, &second] {
@@ -1928,7 +1928,7 @@ mod tests {
     fn desktop_startup_restores_profile_selection_before_loading_history() {
         use std::{fs, time::{SystemTime, UNIX_EPOCH}};
         let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-        let dir = std::env::temp_dir().join(format!("lofibot-startup-settings-{}-{stamp}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lklbot-startup-settings-{}-{stamp}", std::process::id()));
         struct Temp(std::path::PathBuf);
         impl Drop for Temp {
             fn drop(&mut self) { let _ = fs::remove_dir_all(&self.0); }
@@ -2050,7 +2050,7 @@ mod tests {
     #[test]
     fn two_windows_can_create_independent_conversations_in_one_project() {
         use std::{fs, time::Duration};
-        let dir = std::env::temp_dir().join(format!("lofibot-conversation-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("lklbot-conversation-{}", uuid::Uuid::new_v4()));
         fs::create_dir(&dir).unwrap();
         struct Temp(std::path::PathBuf);
         impl Drop for Temp {
@@ -2084,7 +2084,7 @@ mod tests {
     fn opening_a_conversation_reloads_a_binding_created_by_another_window() {
         use std::{fs, time::{Duration, SystemTime, UNIX_EPOCH}};
         let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-        let dir = std::env::temp_dir().join(format!("lofibot-project-switch-{}-{stamp}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("lklbot-project-switch-{}-{stamp}", std::process::id()));
         fs::create_dir(&dir).unwrap();
         struct Temp(std::path::PathBuf);
         impl Drop for Temp {

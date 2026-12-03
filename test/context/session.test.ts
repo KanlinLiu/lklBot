@@ -10,7 +10,7 @@ import type { Model } from '../../src/harness/model.ts'
 const cleanups: (() => void)[] = []
 afterEach(() => { for (const cleanup of cleanups.splice(0)) cleanup() })
 function setup() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-context-session-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-context-session-'))
   let store = new Store(dir)
   cleanups.push(() => { if (store.isOpen) store.close(); fs.rmSync(dir, { recursive: true, force: true }) })
   return { journal: new SessionJournal(path.join(dir, 'sessions'), store, () => {}), restart() { store.close(); store = new Store(dir); return new SessionJournal(path.join(dir, 'sessions'), store, () => {}) } }

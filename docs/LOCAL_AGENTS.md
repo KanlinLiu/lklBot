@@ -1,10 +1,10 @@
 # Local specialist agents
 
-LofiBot coordinates multiple agents: the Router
+lklBot coordinates multiple agents: the Router
 coordinates work, Workers execute it, and a Worker can hand a self-contained
 task to a local specialist agent already installed on the machine. The
 specialist is a normal CLI process (Claude Code, Codex, OpenCode, Hermes, or a
-custom agent). lofibot does not embed those agents or reimplement their
+custom agent). lklbot does not embed those agents or reimplement their
 models.
 
 Delegation is **opt-in and owner-configured**. The model never supplies a
@@ -13,8 +13,8 @@ configured agent id and pass a task string.
 
 ## Configure
 
-Create `local-agents.json` in the agent home (`$LOFIBOT_HOME`, by default
-`~/.lofibot`):
+Create `local-agents.json` in the agent home (`$LKLBOT_HOME`, by default
+`~/.lklbot`):
 
 ```json
 {
@@ -45,15 +45,15 @@ Create `local-agents.json` in the agent home (`$LOFIBOT_HOME`, by default
 }
 ```
 
-A deployer can seed the same list with `LOFIBOT_LOCAL_AGENTS` (JSON). The file
+A deployer can seed the same list with `LKLBOT_LOCAL_AGENTS` (JSON). The file
 wins over the environment seed. An empty or missing configuration disables
 delegation; a malformed entry fails at startup instead of being ignored.
 
 Check what is configured without starting a model:
 
 ```bash
-pnpm lofibot agents
-pnpm lofibot agents --json
+pnpm lklbot agents
+pnpm lklbot agents --json
 ```
 
 ### Fields
@@ -110,7 +110,7 @@ isolated or discarded.
 
 The specialist's own permissions are part of the trust decision. If `claude` or
 `codex` can write outside the workspace, or reach the network, that is the
-specialist's policy, not lofibot's sandbox. Configure the specialist's
+specialist's policy, not lklbot's sandbox. Configure the specialist's
 approval mode deliberately. The OS sandbox that wraps Worker `bash` does not
 wrap an arbitrary CLI agent.
 

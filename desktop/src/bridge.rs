@@ -413,7 +413,7 @@ impl Shutdown {
             return Err(io::Error::new(io::ErrorKind::BrokenPipe, "Agent bridge is disconnected"));
         }
         let shutdown = self.clone();
-        let writer = std::thread::Builder::new().name("lofibot-task-cancel".into()).spawn(move || {
+        let writer = std::thread::Builder::new().name("lklbot-task-cancel".into()).spawn(move || {
             let frame = TaskCancelRequest::Cancel { request_id, task_id };
             let result = shutdown.write_cancel(sequence, &frame);
             let _ = write_result.send(result);
@@ -473,15 +473,15 @@ struct Bridge {
 }
 
 pub(crate) fn agent_home() -> io::Result<PathBuf> {
-    let overridden_cli = std::env::var_os("LOFIBOT_DESKTOP_CLI").is_some();
+    let overridden_cli = std::env::var_os("LKLBOT_DESKTOP_CLI").is_some();
     let cwd = if overridden_cli {
         std::env::current_dir()?
     } else {
         PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/.."))
     };
-    Ok(match std::env::var_os("LOFIBOT_HOME") {
+    Ok(match std::env::var_os("LKLBOT_HOME") {
         Some(home) => cwd.join(home),
-        None => cwd.join(".lofibot"),
+        None => cwd.join(".lklbot"),
     })
 }
 
@@ -493,7 +493,7 @@ impl Bridge {
                 "Desktop is closing",
             ));
         }
-        let executable = std::env::var_os("LOFIBOT_DESKTOP_CLI");
+        let executable = std::env::var_os("LKLBOT_DESKTOP_CLI");
         let mut command = executable.map_or_else(
             || {
                 let mut command = Command::new("node");
@@ -505,19 +505,19 @@ impl Bridge {
             Command::new,
         );
         if let Some(project) = project {
-            command.env("LOFIBOT_DESKTOP_PROJECT_ROOT", project);
+            command.env("LKLBOT_DESKTOP_PROJECT_ROOT", project);
         } else {
-            command.env_remove("LOFIBOT_DESKTOP_PROJECT_ROOT");
+            command.env_remove("LKLBOT_DESKTOP_PROJECT_ROOT");
         }
         let mut child = command
             .arg("desktop-bridge")
-            .env("LOFIBOT_HOME", agent_home()?)
-            .env("LOFIBOT_DESKTOP_CONVERSATION", conversation)
-            .env("LOFIBOT_DESKTOP_PROTOCOL", DESKTOP_PROTOCOL_VERSION.to_string())
-            .env("LOFIBOT_DESKTOP_PREVIEW", "1")
-            .env("LOFIBOT_DESKTOP_PREVIEW_IDS", "1")
+            .env("LKLBOT_HOME", agent_home()?)
+            .env("LKLBOT_DESKTOP_CONVERSATION", conversation)
+            .env("LKLBOT_DESKTOP_PROTOCOL", DESKTOP_PROTOCOL_VERSION.to_string())
+            .env("LKLBOT_DESKTOP_PREVIEW", "1")
+            .env("LKLBOT_DESKTOP_PREVIEW_IDS", "1")
             .env(
-                "LOFIBOT_DESKTOP_PARENT_PID",
+                "LKLBOT_DESKTOP_PARENT_PID",
                 std::process::id().to_string(),
             )
             .stdin(Stdio::piped())
@@ -751,7 +751,7 @@ impl Drop for Bridge {
         // after the UI has switched away.
         self.output.take();
         let grace = if self.shutdown.0.requested.load(Ordering::SeqCst) {
-            let model_timeout_ms = std::env::var("LOFIBOT_API_TIMEOUT_MS")
+            let model_timeout_ms = std::env::var("LKLBOT_API_TIMEOUT_MS")
                 .ok()
                 .and_then(|value| value.parse::<u64>().ok())
                 .filter(|&value| value > 0)
@@ -1101,9 +1101,9 @@ mod tests {
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let marker = std::env::temp_dir().join(format!("lofibot-bridge-exit-{}-{stamp}", std::process::id()));
+        let marker = std::env::temp_dir().join(format!("lklbot-bridge-exit-{}-{stamp}", std::process::id()));
         let mut child = Command::new("sh")
-            .args(["-c", "sleep 1.2 && : > \"$1\"", "lofibot-test"])
+            .args(["-c", "sleep 1.2 && : > \"$1\"", "lklbot-test"])
             .arg(&marker)
             .stdout(Stdio::piped())
             .spawn()
@@ -1117,13 +1117,13 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires pnpm build and an isolated LOFIBOT_HOME with the offline fixture enabled"]
+    #[ignore = "requires pnpm build and an isolated LKLBOT_HOME with the offline fixture enabled"]
     fn exchanges_catalog_and_reply_with_the_built_node_backend() {
         assert_eq!(
-            std::env::var("LOFIBOT_ALLOW_MOCK_FIXTURE").as_deref(),
+            std::env::var("LKLBOT_ALLOW_MOCK_FIXTURE").as_deref(),
             Ok("1")
         );
-        assert!(std::env::var_os("LOFIBOT_HOME").is_some());
+        assert!(std::env::var_os("LKLBOT_HOME").is_some());
         let (requests, events, shutdown) = connect_conversation(Arc::new(|| {}), "smoke".into(), None);
         let next = || events.recv_timeout(std::time::Duration::from_secs(15)).unwrap();
         assert!(matches!(next(), Event::Hello(hello) if hello.supports("approvals") && hello.supports("history.page") && hello.supports("tasks.catalog")));

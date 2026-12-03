@@ -160,7 +160,7 @@ fn read_catalog(path: &Path) -> io::Result<StoredCatalog> {
         })
         || catalog.conversations.iter().any(|(conversation, id)| !valid_conversation(conversation) || !ids.contains(id))
     {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, "Invalid LofiBot project catalog"));
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "Invalid lklBot project catalog"));
     }
     Ok(catalog)
 }
@@ -199,7 +199,7 @@ mod tests {
         fn new() -> Self {
             static NEXT_ID: AtomicU64 = AtomicU64::new(0);
             let path = std::env::temp_dir().join(format!(
-                "lofibot-project-{}-{}", std::process::id(), NEXT_ID.fetch_add(1, Ordering::Relaxed)
+                "lklbot-project-{}-{}", std::process::id(), NEXT_ID.fetch_add(1, Ordering::Relaxed)
             ));
             fs::create_dir(&path).unwrap();
             Self(path)

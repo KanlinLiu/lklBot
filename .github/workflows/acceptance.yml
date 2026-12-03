@@ -16,7 +16,7 @@ on:
       gh_repo:
         description: Repo for the real GitHub issue/comment demo (must be writable)
         required: true
-        default: LofiSu/LofiBot
+        default: KanlinLiu/lklBot
       keep_issues:
         description: Keep demo issues open (1 = keep)
         required: false
@@ -69,16 +69,16 @@ jobs:
 
       - name: Require live credentials
         env:
-          LOFIBOT_API_KEY: ${{ secrets.LOFIBOT_API_KEY }}
-          GH_TOKEN: ${{ secrets.LOFIBOT_GH_TOKEN || secrets.GITHUB_TOKEN }}
+          LKLBOT_API_KEY: ${{ secrets.LKLBOT_API_KEY }}
+          GH_TOKEN: ${{ secrets.LKLBOT_GH_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           set -eu
-          if [ -z "${LOFIBOT_API_KEY:-}" ]; then
-            echo "::error::Set the LOFIBOT_API_KEY repository secret."
+          if [ -z "${LKLBOT_API_KEY:-}" ]; then
+            echo "::error::Set the LKLBOT_API_KEY repository secret."
             exit 1
           fi
           if [ -z "${GH_TOKEN:-}" ]; then
-            echo "::error::Set the LOFIBOT_GH_TOKEN secret (repo-scoped token with issues:write)."
+            echo "::error::Set the LKLBOT_GH_TOKEN secret (repo-scoped token with issues:write)."
             exit 1
           fi
 
@@ -88,21 +88,21 @@ jobs:
           # This job exists to run them, so override both for this step only.
           CI: "false"
           GITHUB_ACTIONS: "false"
-          LOFIBOT_API_BASE: ${{ inputs.model_base }}
-          LOFIBOT_API_KEY: ${{ secrets.LOFIBOT_API_KEY }}
-          LOFIBOT_API_MODEL: ${{ inputs.model_id }}
+          LKLBOT_API_BASE: ${{ inputs.model_base }}
+          LKLBOT_API_KEY: ${{ secrets.LKLBOT_API_KEY }}
+          LKLBOT_API_MODEL: ${{ inputs.model_id }}
         run: |
           set -o pipefail
           pnpm exec vitest run 2>&1 | tee acceptance-test.log
 
       - name: Real-channel demo (GitHub)
         env:
-          LOFIBOT_API_BASE: ${{ inputs.model_base }}
-          LOFIBOT_API_KEY: ${{ secrets.LOFIBOT_API_KEY }}
-          LOFIBOT_API_MODEL: ${{ inputs.model_id }}
-          GH_TOKEN: ${{ secrets.LOFIBOT_GH_TOKEN || secrets.GITHUB_TOKEN }}
-          LOFIBOT_GH_REPO: ${{ inputs.gh_repo }}
-          LOFIBOT_GH_KEEP: ${{ inputs.keep_issues }}
+          LKLBOT_API_BASE: ${{ inputs.model_base }}
+          LKLBOT_API_KEY: ${{ secrets.LKLBOT_API_KEY }}
+          LKLBOT_API_MODEL: ${{ inputs.model_id }}
+          GH_TOKEN: ${{ secrets.LKLBOT_GH_TOKEN || secrets.GITHUB_TOKEN }}
+          LKLBOT_GH_REPO: ${{ inputs.gh_repo }}
+          LKLBOT_GH_KEEP: ${{ inputs.keep_issues }}
         run: |
           set -o pipefail
           pnpm demo 2>&1 | tee acceptance-demo.log
@@ -116,4 +116,4 @@ jobs:
           path: |
             acceptance-test.log
             acceptance-demo.log
-            /tmp/lofibot-live-e2e-logs/**
+            /tmp/lklbot-live-e2e-logs/**

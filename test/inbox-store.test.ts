@@ -16,7 +16,7 @@ const event = {
 }
 
 it('persists acceptance, deduplicates per source, and detects conflicting payloads', () => {
-  const home = mkdtempSync(join(tmpdir(), 'lofibot-inbox-'))
+  const home = mkdtempSync(join(tmpdir(), 'lklbot-inbox-'))
   const writer = new Store(home)
   try {
     expect(writer.appendInboxEvent(event)).toBe('accepted')
@@ -39,7 +39,7 @@ it('persists acceptance, deduplicates per source, and detects conflicting payloa
 })
 
 it('serializes claims between stores and leaves arrivals for the next run', () => {
-  const home = mkdtempSync(join(tmpdir(), 'lofibot-inbox-'))
+  const home = mkdtempSync(join(tmpdir(), 'lklbot-inbox-'))
   const one = new Store(home)
   const two = new Store(home)
   try {
@@ -60,7 +60,7 @@ it('serializes claims between stores and leaves arrivals for the next run', () =
 })
 
 it('batches only one route, in readiness order, within the limit', () => {
-  const home = mkdtempSync(join(tmpdir(), 'lofibot-inbox-'))
+  const home = mkdtempSync(join(tmpdir(), 'lklbot-inbox-'))
   const store = new Store(home)
   try {
     store.appendInboxEvent({ ...event, route: 'one', readyAt: 103 })
@@ -79,7 +79,7 @@ it('batches only one route, in readiness order, within the limit', () => {
 })
 
 it('requeues a dead owner atomically while preserving live owner claims', () => {
-  const home = mkdtempSync(join(tmpdir(), 'lofibot-inbox-'))
+  const home = mkdtempSync(join(tmpdir(), 'lklbot-inbox-'))
   const store = new Store(home)
   try {
     store.appendInboxEvent(event)
@@ -98,7 +98,7 @@ it('requeues a dead owner atomically while preserving live owner claims', () => 
 })
 
 it('retries only failed events in a partially successful run', () => {
-  const home = mkdtempSync(join(tmpdir(), 'lofibot-inbox-'))
+  const home = mkdtempSync(join(tmpdir(), 'lklbot-inbox-'))
   const store = new Store(home)
   try {
     store.appendInboxEvent(event)
@@ -115,7 +115,7 @@ it('retries only failed events in a partially successful run', () => {
 })
 
 it('finds only the unfinished jobs linked to a retried inbox run across reopen', async () => {
-  const home = mkdtempSync(join(tmpdir(), 'lofibot-inbox-'))
+  const home = mkdtempSync(join(tmpdir(), 'lklbot-inbox-'))
   let store = new Store(home)
   try {
     store.appendInboxEvent(event)
@@ -153,7 +153,7 @@ it('finds only the unfinished jobs linked to a retried inbox run across reopen',
 })
 
 it('pauses new claims from another connection without losing accepted events or stopping the current run', () => {
-  const home = mkdtempSync(join(tmpdir(), 'lofibot-inbox-'))
+  const home = mkdtempSync(join(tmpdir(), 'lklbot-inbox-'))
   const worker = new Store(home)
   const owner = new Store(home)
   try {
@@ -174,7 +174,7 @@ it('pauses new claims from another connection without losing accepted events or 
 })
 
 it('keeps a spooled body private until ingress and keeps only its digest after completion', () => {
-  const home = mkdtempSync(join(tmpdir(), 'lofibot-inbox-'))
+  const home = mkdtempSync(join(tmpdir(), 'lklbot-inbox-'))
   const store = new Store(home)
   const reader = new DatabaseSync(store.path, { readOnly: true })
   try {
@@ -208,7 +208,7 @@ it('keeps a spooled body private until ingress and keeps only its digest after c
 })
 
 it('prunes terminal v12 payloads on migration while preserving deduplication', () => {
-  const home = mkdtempSync(join(tmpdir(), 'lofibot-inbox-'))
+  const home = mkdtempSync(join(tmpdir(), 'lklbot-inbox-'))
   const db = new DatabaseSync(join(home, 'lofibot.db'))
   try {
     migrate(db, MIGRATIONS.filter(step => step.version <= 12), 12)
@@ -233,7 +233,7 @@ it('prunes terminal v12 payloads on migration while preserving deduplication', (
 })
 
 it('releases only the recovery claims owned by the closing store connection', () => {
-  const home = mkdtempSync(join(tmpdir(), 'lofibot-inbox-'))
+  const home = mkdtempSync(join(tmpdir(), 'lklbot-inbox-'))
   const original = new Store(home)
   const replacement = new Store(home)
   try {

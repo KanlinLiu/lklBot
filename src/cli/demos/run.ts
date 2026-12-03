@@ -12,7 +12,7 @@ import { runWatchdogDemo } from './watchdog.ts'
  *
  *   pnpm demo
  *   pnpm demo -- --only parallel,spill
- *   LOFIBOT_GH_KEEP=1 pnpm demo
+ *   LKLBOT_GH_KEEP=1 pnpm demo
  *
  * Every scenario creates/reads real GitHub issues and posts real issue
  * comments. There is no fake IM/GitHub fallback; a missing live model or
@@ -48,7 +48,7 @@ async function main(): Promise<void> {
     process.exit(0)
   }
   rejectLegacyConfig(process.env)
-  if (flag('keep')) process.env.LOFIBOT_GH_KEEP = '1'
+  if (flag('keep')) process.env.LKLBOT_GH_KEEP = '1'
 
   const logDir = demoLogDir()
   fs.mkdirSync(logDir, { recursive: true })
@@ -72,7 +72,7 @@ async function main(): Promise<void> {
     elapsedMs: Date.now() - Date.parse(startedAt),
     logDir,
     realChannels: {
-      github: 'gh api on LOFIBOT_GH_REPO (default LofiSu/LofiBot)',
+      github: 'gh api on LKLBOT_GH_REPO (default KanlinLiu/lklBot)',
       feishu: process.env.FEISHU_APP_ID ? 'configured (FEISHU_APP_ID present)' : 'not configured (no FEISHU_APP_ID)',
     },
     results: summaries.map(summary => ({

@@ -10,7 +10,7 @@ import { SessionJournal } from '../src/harness/session.ts'
 import { Store } from '../src/store/sqlite.ts'
 
 const model = requireLiveModelFromEnv()
-const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-quality-'))
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-quality-'))
 let store = new Store(home)
 const sessionId = 'quality-evaluation'
 let journal = new SessionJournal(path.join(home, 'sessions'), store, () => {})
@@ -62,7 +62,7 @@ try {
   assert.equal(journal.history(sessionId).filter(e => e.kind === 'compaction').length, 2)
   const report = { model: model.modelId, fixture: 'synthetic ledger task; real model, no user content', rounds: results,
     restartRecovered: !!recovered.checkpoint, durationMs: Math.round(performance.now() - started), timestamp: new Date().toISOString() }
-  const output = process.env.LOFIBOT_QUALITY_REPORT
+  const output = process.env.LKLBOT_QUALITY_REPORT
   if (output) fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\n')
   process.stdout.write(JSON.stringify(report, null, 2) + '\n')
 } finally {

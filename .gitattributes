@@ -1,0 +1,3 @@
+# Dataset manifests verify raw-byte digests; preserve canonical bytes on Windows.
+test/fixtures/evolution/*.json text eol=lf
+.gitignore text eol=lf

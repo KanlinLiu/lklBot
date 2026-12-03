@@ -73,10 +73,10 @@ async function bounded(operation: () => Promise<void>): Promise<void> {
 
 /** Private provider: never registers or replaces global OTel providers/context managers. */
 export function createAgentTracing(env: NodeJS.ProcessEnv, redact: (text: string) => string, exporter?: SpanExporter): AgentTracing | undefined {
-  if (env.LOFIBOT_TRACE_ENABLED !== '1') return undefined
+  if (env.LKLBOT_TRACE_ENABLED !== '1') return undefined
   if (process.env.OTEL_EXPORTER_OTLP_HEADERS || process.env.OTEL_EXPORTER_OTLP_TRACES_HEADERS) return undefined
   try {
-    const endpoint = new URL(env.LOFIBOT_TRACE_ENDPOINT ?? 'http://127.0.0.1:6006/v1/traces')
+    const endpoint = new URL(env.LKLBOT_TRACE_ENDPOINT ?? 'http://127.0.0.1:6006/v1/traces')
     if (endpoint.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(endpoint.hostname)
       || endpoint.username || endpoint.password || endpoint.search || endpoint.hash || endpoint.pathname !== '/v1/traces') return undefined
     // Runtime.create is synchronous. Load the SDK only when opted in, so
@@ -101,11 +101,11 @@ export function createAgentTracing(env: NodeJS.ProcessEnv, redact: (text: string
       maxQueueSize: 256, maxExportBatchSize: 32, scheduledDelayMillis: 1000, exportTimeoutMillis: 1000,
     })
     const provider = new TracerProvider({
-      resource: resourceFromAttributes({ 'service.name': 'lofibot', 'openinference.project.name': 'lofibot' }),
+      resource: resourceFromAttributes({ 'service.name': 'lklbot', 'openinference.project.name': 'lklbot' }),
       spanProcessors: [processor],
       spanLimits: { attributeValueLengthLimit: MAX_CAPTURE, attributeCountLimit: 32, eventCountLimit: 0 },
     })
-    const tracer = provider.getTracer('lofibot.harness')
+    const tracer = provider.getTracer('lklbot.harness')
     const contexts = new AsyncLocalStorage<Context>()
     let closed = false
     return {

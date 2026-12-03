@@ -12,7 +12,7 @@ import { Store } from '../src/store/sqlite.ts'
 const homes: string[] = []
 
 function tempHome(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-receipt-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-receipt-'))
   homes.push(dir)
   return dir
 }
@@ -30,8 +30,8 @@ function runReceipt(home: string, ticketId: string, json = true) {
       encoding: 'utf8',
       env: {
         ...process.env,
-        LOFIBOT_HOME: home,
-        LOFIBOT_API_KEY: 'receipt-must-not-show-this-api-key',
+        LKLBOT_HOME: home,
+        LKLBOT_API_KEY: 'receipt-must-not-show-this-api-key',
         NODE_NO_WARNINGS: '1',
       },
     },
@@ -102,7 +102,7 @@ function addOutbound(store: Store, ticketId: string, status: 'pending' | 'sendin
   if (status === 'failed') store.markOutboxFailed(id, 'private-error-secret')
 }
 
-describe('lofibot receipt', () => {
+describe('lklbot receipt', () => {
   it('queries persisted evidence after restart without exposing bodies or another ticket', () => {
     const home = tempHome()
     const store = new Store(home)
@@ -410,7 +410,7 @@ DELETE FROM schema_migrations WHERE version = 5;
 
     const result = runReceipt(home, ticket.id, false)
     expect(result.status, result.stderr).toBe(0)
-    expect(result.stdout).toContain('lofibot execution receipt')
+    expect(result.stdout).toContain('lklbot execution receipt')
     expect(result.stdout).toContain('status: unknown')
     expect(result.stdout).toContain('ticket_5')
     expect(result.stdout).not.toContain('private-input-body')

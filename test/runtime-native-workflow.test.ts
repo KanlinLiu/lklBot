@@ -12,7 +12,7 @@ const contract = {
   environmentFingerprint: 'environment', expectedFailure: 1,
 }
 
-function trigger(id = 'native', text = '@lofibot Run bug-fix: fix the list regression', actor = 'alex') {
+function trigger(id = 'native', text = '@lklbot Run bug-fix: fix the list regression', actor = 'alex') {
   return imTrigger({ id, thread: id, text, actor })
 }
 
@@ -78,7 +78,7 @@ describe('Runtime native workflow dispatch', () => {
     expect(config.implementation.implement).toHaveBeenCalledTimes(1)
     expect(worker).not.toHaveBeenCalled()
 
-    expect(runtime.ingest(trigger('ordinary', '@lofibot review the list behavior'))).toBe('stored')
+    expect(runtime.ingest(trigger('ordinary', '@lklbot review the list behavior'))).toBe('stored')
     await runtime.jobsSettled()
     expect(runtime.store.workflows.findByTicket('alex', ticket(runtime, 'ordinary').id)).toBeUndefined()
     expect(worker).toHaveBeenCalled()

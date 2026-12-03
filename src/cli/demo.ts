@@ -23,7 +23,7 @@ export const LIVE_DEMO_PROOFS = [
 export const DEMO_PROOFS = LIVE_DEMO_PROOFS
 
 export function defaultHome(): string {
-  return process.env.LOFIBOT_HOME ?? path.join(process.cwd(), '.lofibot')
+  return process.env.LKLBOT_HOME ?? path.join(process.cwd(), '.lklbot')
 }
 
 /**
@@ -33,7 +33,7 @@ export function demoModel(env: NodeJS.ProcessEnv = process.env): { model: Model;
   const live = resolveLiveModelApi(env)
   if (!live) {
     throw new Error(
-      'pnpm demo requires a live model (set LOFIBOT_API_BASE, LOFIBOT_API_KEY and LOFIBOT_API_MODEL, a provider preset, or a LofiBot gateway). MockModel is forbidden.',
+      'pnpm demo requires a live model (set LKLBOT_API_BASE, LKLBOT_API_KEY and LKLBOT_API_MODEL, a provider preset, or a lklBot gateway). MockModel is forbidden.',
     )
   }
   const model: Model = requireLiveModelFromEnv(env)
@@ -54,7 +54,7 @@ export async function runDemo(home = defaultHome()): Promise<void> {
     watchdogIntervalMs: 250,
     stuckMs: 60_000,
   })
-  runtime.log.info('lofibot demo')
+  runtime.log.info('lklbot demo')
   runtime.log.info(
     `demo model=${model.name} provider=${selected.provider} (live model; MockModel forbidden)`,
   )
@@ -77,13 +77,13 @@ export async function runDemo(home = defaultHome()): Promise<void> {
     runtime.ingest(imTrigger({
       id: 'trg_login',
       thread: 'topic/bug-login',
-      text: '@lofibot please fix the login timeout on checkout',
+      text: '@lklbot please fix the login timeout on checkout',
       actor: 'alex',
     }))
     runtime.ingest(imTrigger({
       id: 'trg_login_2',
       thread: 'topic/bug-login',
-      text: '@lofibot login still 500, the timeout is back',
+      text: '@lklbot login still 500, the timeout is back',
       actor: 'alex',
     }))
     const trace = `CI failed on auth test. expected 200 got 500 at login. ${'frame at auth/session.ts '.repeat(12)}`

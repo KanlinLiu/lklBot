@@ -117,7 +117,7 @@ impl GitBrowser {
         let waker = self.waker.clone();
         let cancelled = Arc::new(AtomicBool::new(false));
         let worker_cancelled = Arc::clone(&cancelled);
-        match rune::task::spawn("lofibot-project-git", move || {
+        match rune::task::spawn("lklbot-project-git", move || {
             if send.send(command(root, approved, worker_cancelled)).is_ok() {
                 waker();
             }

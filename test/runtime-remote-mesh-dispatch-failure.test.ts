@@ -36,11 +36,11 @@ function runtimeFor(home: string, remoteResultTimeoutMs = 60_000): Runtime {
     stuckMs: 600_000,
     env: {
       ...process.env,
-      LOFIBOT_ALLOW_MOCK_FIXTURE: '1',
-      LOFIBOT_MESH_CAPACITY: '1',
-      LOFIBOT_INSTANCE_ID: HOST_PEER,
-      LOFIBOT_REMOTE_MESH: '',
-      LOFIBOT_MESH_REQUIRED_CAPABILITIES: REQUIRED_CAPABILITY,
+      LKLBOT_ALLOW_MOCK_FIXTURE: '1',
+      LKLBOT_MESH_CAPACITY: '1',
+      LKLBOT_INSTANCE_ID: HOST_PEER,
+      LKLBOT_REMOTE_MESH: '',
+      LKLBOT_MESH_REQUIRED_CAPABILITIES: REQUIRED_CAPABILITY,
     },
   })
 }
@@ -49,7 +49,7 @@ function createTicket(runtime: Runtime, slug: string): string {
   runtime.engine.receive(imTrigger({
     id: `trg_${slug}`,
     thread: `topic/${slug}`,
-    text: '@lofibot fix checkout',
+    text: '@lklbot fix checkout',
   }), { shards: ['default'] })
   const decision = runtime.engine.evaluateDue()[0]
   if (!decision?.ticketId) throw new Error('expected ticket')

@@ -18,7 +18,7 @@ import {
 const dirs: string[] = []
 
 function tempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-curve-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-curve-'))
   dirs.push(dir)
   return dir
 }

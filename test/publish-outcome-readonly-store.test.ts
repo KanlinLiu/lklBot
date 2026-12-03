@@ -11,7 +11,7 @@ import { LATEST_SCHEMA_VERSION, MIGRATIONS, migrate } from '../src/store/schema.
 const roots: string[] = []
 
 function makeRoot(): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-publish-outcome-readonly-'))
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-publish-outcome-readonly-'))
   roots.push(root)
   return root
 }
@@ -26,7 +26,7 @@ function runCli(home: string, ticketId: string, json = true) {
   ], {
     cwd: process.cwd(),
     encoding: 'utf8',
-    env: { ...process.env, LOFIBOT_HOME: home, NODE_NO_WARNINGS: '1' },
+    env: { ...process.env, LKLBOT_HOME: home, NODE_NO_WARNINGS: '1' },
   })
   return { status: result.status, stdout: result.stdout, stderr: result.stderr }
 }

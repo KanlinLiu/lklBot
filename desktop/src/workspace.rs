@@ -102,7 +102,7 @@ fn avatar(image: Option<&Image>, label: &str, size: f32) -> El {
 }
 
 fn main_avatar(chat: &Chat, size: f32) -> El {
-    avatar(chat.avatars.as_ref().map(|images| &images.bot), "LofiBot", size)
+    avatar(chat.avatars.as_ref().map(|images| &images.bot), "lklBot", size)
 }
 
 fn state_avatar(chat: &Chat, state: BotState, size: f32) -> El {
@@ -196,7 +196,7 @@ fn sidebar(chat: &Chat, theme: Theme) -> El {
         .fill(tone("#111111"))
         .child(col().w_full().center_y().gap(8.0).py(18.0)
             .child(main_avatar(chat, 56.0))
-            .child(text("LofiBot").font(type_::BODY).color(theme.text)))
+            .child(text("lklBot").font(type_::BODY).color(theme.text)))
         .child(roster.grow(1.0).min_h(0.0).scroll(ScrollSpec::default()))
         .child(control("sidebar-inspector", "Workspace details", theme, false, Chat::toggle_inspector))
 }
@@ -221,7 +221,7 @@ fn conversation(chat: &Chat, theme: Theme) -> El {
     let input = text_input(&chat.draft, type_::BODY)
         .key("composer")
         .label("Message")
-        .placeholder("Message LofiBot", theme.text_secondary)
+        .placeholder("Message lklBot", theme.text_secondary)
         .color(theme.text)
         .grow(1.0).shrink().min_w(0.0)
         .h(40.0).px(9.0)
@@ -238,11 +238,11 @@ fn conversation(chat: &Chat, theme: Theme) -> El {
     let terminal: Option<El> = None;
     col().key("desktop-conversation").grow(1.0).shrink().min_w(0.0).h_full().gap(12.0)
         .child(row().w_full().h(48.0).center()
-            .child(row().key("conversation-profile").role("button").label("LofiBot details")
+            .child(row().key("conversation-profile").role("button").label("lklBot details")
                 .focusable(true).center_y().gap(7.0).px(12.0).h(38.0)
                 .radius(19.0).fill(tone("#202020"))
                 .child(main_avatar(chat, 22.0))
-                .child(text("LofiBot").font(type_::BODY).color(theme.text))
+                .child(text("lklBot").font(type_::BODY).color(theme.text))
                 .on_press(Chat::toggle_inspector))
             .children(terminal_toggle))
         .children(chat.can_load_older_history().then(|| row().w_full().center()
@@ -736,7 +736,7 @@ fn inspector(chat: &Chat, theme: Theme) -> El {
             .child(control("close-details", "Close", theme, false, |chat| chat.set_inspector(false))))
         .child(col().w_full().center_y().gap(10.0)
             .child(main_avatar(chat, 56.0))
-            .child(text("LofiBot").font(type_::TITLE).color(theme.text)))
+            .child(text("lklBot").font(type_::TITLE).color(theme.text)))
         .child(tabs)
         .child(project_tabs)
         .child(body)

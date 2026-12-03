@@ -1,15 +1,15 @@
 /**
- * `lofibot backup` / `lofibot restore` command bodies.
+ * `lklbot backup` / `lklbot restore` command bodies.
  *
  * `src/cli/main.ts` wires them as:
  *
- *   lofibot backup --out <file.db>
- *   lofibot restore <file.db> [--force]
+ *   lklbot backup --out <file.db>
+ *   lklbot restore <file.db> [--force]
  *
  * The standalone entry at the bottom remains available for operators:
  *
- *   npx tsx src/cli/backup.ts --home .lofibot --out ~/lofibot-backup.db
- *   npx tsx src/cli/backup.ts --home .lofibot --input ~/lofibot-backup.db
+ *   npx tsx src/cli/backup.ts --home .lklbot --out ~/lklbot-backup.db
+ *   npx tsx src/cli/backup.ts --home .lklbot --input ~/lklbot-backup.db
  *
  * main.ts passes the resolved state home and lets a thrown UserError reach its
  * top-level handler, which prints the message and sets a non-zero exit code.
@@ -66,7 +66,7 @@ export function runRestoreCommand(options: RestoreCommandOptions): StoreRestoreR
   const { home, input } = options
   const result = restoreStore(home, input, { force: options.force === true })
   const legacy = result.schemaVersion === 0
-    ? ' The backup has no schema_migrations ledger (legacy schema 0); the next lofibot start migrates it.'
+    ? ' The backup has no schema_migrations ledger (legacy schema 0); the next lklbot start migrates it.'
     : ''
   console.log(
     `Restored ${path.join(path.resolve(home), 'lofibot.db')} from ${path.resolve(input)} `
@@ -78,8 +78,8 @@ export function runRestoreCommand(options: RestoreCommandOptions): StoreRestoreR
 export function backupUsage(): string {
   return [
     'Usage:',
-    '  lofibot backup --out <file.db> [--home <state-dir>] [--allow-any-extension]',
-    '  lofibot restore <file.db> [--home <state-dir>] [--force]',
+    '  lklbot backup --out <file.db> [--home <state-dir>] [--allow-any-extension]',
+    '  lklbot restore <file.db> [--home <state-dir>] [--force]',
     '',
     'The standalone entry (npx tsx src/cli/backup.ts) also accepts',
     'restore --input <file.db> for compatibility.',
@@ -103,7 +103,7 @@ export function runBackupCli(
     return 0
   }
 
-  const home = flag(argv, 'home') ?? env.LOFIBOT_HOME ?? path.join(process.cwd(), '.lofibot')
+  const home = flag(argv, 'home') ?? env.LKLBOT_HOME ?? path.join(process.cwd(), '.lklbot')
   const out = flag(argv, 'out')
   const input = flag(argv, 'input')
 
@@ -129,7 +129,7 @@ export function runBackupCli(
     return 0
   } catch (error) {
     const command = out !== undefined ? 'backup' : 'restore'
-    console.error(`lofibot ${command}: ${errorMessage(error)}`)
+    console.error(`lklbot ${command}: ${errorMessage(error)}`)
     return 1
   }
 }

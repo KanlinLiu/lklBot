@@ -94,7 +94,7 @@ describe.each([['openai', HttpOpenAI], ['anthropic', HttpAnthropic]] as const)('
 
 it('loads the configured context window for standalone model clients', async () => {
   const { createModelFromEnv } = await import('../src/harness/model.ts')
-  const model = createModelFromEnv({ LOFIBOT_API_BASE: 'http://127.0.0.1:9/v1', LOFIBOT_API_KEY: 'fixture-key', LOFIBOT_API_MODEL: 'fixture', LOFIBOT_CONTEXT_BUDGET: JSON.stringify({ contextWindowTokens: 32000 }) })
+  const model = createModelFromEnv({ LKLBOT_API_BASE: 'http://127.0.0.1:9/v1', LKLBOT_API_KEY: 'fixture-key', LKLBOT_API_MODEL: 'fixture', LKLBOT_CONTEXT_BUDGET: JSON.stringify({ contextWindowTokens: 32000 }) })
   expect(model.contextBudget?.contextWindowTokens).toBe(32000)
 })
 

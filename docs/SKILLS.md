@@ -67,9 +67,9 @@ first and include the relevant steps.
 ## CLI
 
 ```bash
-lofibot skills           # id and description, one per line
-lofibot skills --json    # [{ "id": ..., "description": ... }]
-lofibot prompt --layers  # confirm the skills layer and its source
+lklbot skills           # id and description, one per line
+lklbot skills --json    # [{ "id": ..., "description": ... }]
+lklbot prompt --layers  # confirm the skills layer and its source
 ```
 
 An invalid skill is skipped with a `[skill]` warning on stderr; one bad file

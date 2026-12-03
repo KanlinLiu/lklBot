@@ -540,7 +540,7 @@ describe('approval CLI', () => {
       env: {
         PATH: process.env.PATH,
         HOME: process.env.HOME,
-        LOFIBOT_HOME: home,
+        LKLBOT_HOME: home,
         NODE_NO_WARNINGS: '1',
       },
     })
@@ -767,7 +767,7 @@ describe('approval hold end to end', () => {
     runtime.ingest(imTrigger({
       id: 'trg_approval',
       thread: 'topic/approval',
-      text: '@lofibot please publish the release notes',
+      text: '@lklbot please publish the release notes',
     }))
     await runtime.jobsSettled()
 
@@ -803,7 +803,7 @@ describe('approval hold end to end', () => {
     runtime.ingest(imTrigger({
       id: 'trg_forge_one',
       thread: 'topic/forge',
-      text: '@lofibot please publish the release notes',
+      text: '@lklbot please publish the release notes',
     }))
     await runtime.jobsSettled()
     const [ticket] = runtime.store.listDocs<Ticket>('ticket')
@@ -813,7 +813,7 @@ describe('approval hold end to end', () => {
     runtime.ingest(imTrigger({
       id: 'trg_forge_two',
       thread: 'topic/forge',
-      text: '@lofibot approve appr_1 yes go ahead',
+      text: '@lklbot approve appr_1 yes go ahead',
     }))
     await runtime.jobsSettled()
 
@@ -857,7 +857,7 @@ describe('approval hold end to end', () => {
     runtime.ingest(imTrigger({
       id: 'trg_batch',
       thread: 'topic/batch',
-      text: '@lofibot please publish the release notes',
+      text: '@lklbot please publish the release notes',
     }))
     await runtime.jobsSettled()
 
@@ -976,7 +976,7 @@ it.each(['approved', 'denied'] as const)('resolves a bound deferred publish on %
   const sessionId = workerSessionId(ticketId)
   runtime.store.putDoc('ticket', ticketId, fabricate())
   const publish = {
-    repo: 'LofiSu/LofiBot', head: 'a'.repeat(40), branch: 'peanut/release',
+    repo: 'KanlinLiu/lklBot', head: 'a'.repeat(40), branch: 'peanut/release',
     base: 'main' as const, title: 'Publish release', body: 'Release notes',
   }
   const { approval } = runtime.engine.requestApproval(ticketId, {
@@ -1033,12 +1033,12 @@ it.each(['approved', 'denied', 'dismissed'] as const)('resolves a deferred owner
     await expect(runtime.decideApproval(ticketId, result.approvalId, decision, 'a'.repeat(301))).rejects.toThrow('requires an owner answer')
     expect(runtime.collaboration(ticketId).collaboration.approvals?.[0]?.status).toBe('pending')
   }
-  await runtime.decideApproval(ticketId, result.approvalId, decision, decision === 'approved' ? '  LofiBot  ' : 'ignore')
+  await runtime.decideApproval(ticketId, result.approvalId, decision, decision === 'approved' ? '  lklBot  ' : 'ignore')
   const outcome = decision === 'approved' ? 'answered' : decision
   const resolution = journal.history(sessionId).find(entry => entry.toolCallId === 'question-1')
   const content = JSON.parse(String(resolution?.content))
   expect(content).toMatchObject({ approvalId: result.approvalId, deferredOutcome: outcome })
-  expect(content.answer).toBe(decision === 'approved' ? 'LofiBot' : undefined)
+  expect(content.answer).toBe(decision === 'approved' ? 'lklBot' : undefined)
   expect(invoke).not.toHaveBeenCalled()
 })
 
@@ -1056,10 +1056,10 @@ it('retains the exact clarification receipt when recovery retries the decision e
     deferredClarification: { toolName: 'request_approval', requestCallId: 'question-1', sessionId },
   })
   runtime.harness.resume = async () => { throw new Error('interrupted after writing the receipt') }
-  await runtime.decideApproval(ticketId, approval.id, 'approved', 'LofiBot')
+  await runtime.decideApproval(ticketId, approval.id, 'approved', 'lklBot')
   const receiptId = JSON.stringify([ticketId, approval.id])
   const receipt = runtime.store.getDoc('deferred_tool_result', receiptId)
-  expect(receipt).toMatchObject({ requestCallId: 'question-1', outcome: 'answered', answer: 'LofiBot' })
+  expect(receipt).toMatchObject({ requestCallId: 'question-1', outcome: 'answered', answer: 'lklBot' })
   await runtime.finish()
 
   const reopened = freshRuntime({ home, model, jobDelayMs: 0 })
@@ -1110,8 +1110,8 @@ it('replays a clarification whose approval committed before its tool result on b
   const reopened = freshRuntime({ home, model, jobDelayMs: 0 })
   runtimes.push(reopened)
   reopened.harness.resume = async () => {}
-  await reopened.decideApproval(ticketId, result.approvalId, 'approved', 'LofiBot')
-  const resolution = { approvalId: result.approvalId, outcome: 'answered', answer: 'LofiBot' }
+  await reopened.decideApproval(ticketId, result.approvalId, 'approved', 'lklBot')
+  const resolution = { approvalId: result.approvalId, outcome: 'answered', answer: 'lklBot' }
   reopened.store.putDoc('deferred_tool_session', sessionId, {
     'question-1': resolution, 'wrong-question': resolution, 'other-tool': resolution,
   })
@@ -1130,7 +1130,7 @@ it('replays a clarification whose approval committed before its tool result on b
   }
   const recovered = messages.find(entry => entry.toolCallId === 'question-1')!.content
   expect(JSON.parse(recovered)).toMatchObject({
-    approvalId: result.approvalId, deferredOutcome: 'answered', answer: 'LofiBot',
+    approvalId: result.approvalId, deferredOutcome: 'answered', answer: 'lklBot',
   })
   expect(reopened.store.listMessages(sessionId).map(row => JSON.parse(row.body).toolCallId)).not.toContain('question-1')
 

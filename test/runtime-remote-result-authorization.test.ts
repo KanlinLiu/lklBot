@@ -33,7 +33,7 @@ function authRuntime(): Runtime {
     instanceId: HOST,
     singleSession: true,
     jobDelayMs: 0,
-    env: { ...process.env, LOFIBOT_ALLOW_MOCK_FIXTURE: '1', LOFIBOT_INSTANCE_ID: HOST },
+    env: { ...process.env, LKLBOT_ALLOW_MOCK_FIXTURE: '1', LKLBOT_INSTANCE_ID: HOST },
     model: silentModel(),
   })
   runtime.placement.registerRemoteNode({
@@ -58,7 +58,7 @@ function authRuntime(): Runtime {
 /** Create a ticket and place its current assignment on `node`. */
 function placedTicket(runtime: Runtime, slug: string, node = NODE_A): { ticketId: string; assignmentId: string } {
   runtime.engine.receive(
-    imTrigger({ id: `trg_${slug}`, thread: `topic/${slug}`, text: '@lofibot fix checkout' }),
+    imTrigger({ id: `trg_${slug}`, thread: `topic/${slug}`, text: '@lklbot fix checkout' }),
     { shards: ['default'] },
   )
   const ticketId = runtime.engine.evaluateDue()[0]?.ticketId ?? ''

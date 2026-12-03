@@ -7,14 +7,14 @@ const traces: ReturnType<typeof createAgentTracing>[] = []
 afterEach(async () => { for (const trace of traces.splice(0)) await trace?.shutdown(); vi.unstubAllEnvs() })
 function setup() {
   const exporter = new InMemorySpanExporter()
-  const tracing = createAgentTracing({ LOFIBOT_TRACE_ENABLED: '1' }, text => text.replaceAll('known-secret', '[redacted]'), exporter)!
+  const tracing = createAgentTracing({ LKLBOT_TRACE_ENABLED: '1' }, text => text.replaceAll('known-secret', '[redacted]'), exporter)!
   traces.push(tracing)
   return { exporter, tracing }
 }
 
 it('exports nested OpenInference spans with redacted bounded payloads and original results', async () => {
   const { exporter, tracing } = setup()
-  const result = await tracing.run('agent.turn', 'CHAIN', { 'session.id': 's1', 'lofibot.ticket_id': 't1' }, undefined, async () => {
+  const result = await tracing.run('agent.turn', 'CHAIN', { 'session.id': 's1', 'lklbot.ticket_id': 't1' }, undefined, async () => {
     return tracing.run('model.complete', 'LLM', { 'llm.model_name': 'fixture' }, {
       messages: [{ content: 'known-secret' }], password: 'short', nested: { apiKey: 'other-secret' },
       toolImage: { data: 'raw-image-bytes' }, long: 'x'.repeat(100_000),
@@ -51,14 +51,14 @@ it('isolates overlapping turn parents and preserves thrown error identity withou
 
 it('does not initialize tracing by default or for unsafe endpoints', () => {
   expect(createAgentTracing({}, String)).toBeUndefined()
-  expect(createAgentTracing({ LOFIBOT_TRACE_ENABLED: '0' }, String)).toBeUndefined()
+  expect(createAgentTracing({ LKLBOT_TRACE_ENABLED: '0' }, String)).toBeUndefined()
   for (const endpoint of ['https://example.com/v1/traces', 'http://user:pass@localhost:6006/v1/traces', 'not-url']) {
-    expect(createAgentTracing({ LOFIBOT_TRACE_ENABLED: '1', LOFIBOT_TRACE_ENDPOINT: endpoint }, String)).toBeUndefined()
+    expect(createAgentTracing({ LKLBOT_TRACE_ENABLED: '1', LKLBOT_TRACE_ENDPOINT: endpoint }, String)).toBeUndefined()
   }
 })
 
 it('keeps operations independent of collector refusal and bounds shutdown', async () => {
-  const tracing = createAgentTracing({ LOFIBOT_TRACE_ENABLED: '1', LOFIBOT_TRACE_ENDPOINT: 'http://127.0.0.1:1/v1/traces' }, String)!
+  const tracing = createAgentTracing({ LKLBOT_TRACE_ENABLED: '1', LKLBOT_TRACE_ENDPOINT: 'http://127.0.0.1:1/v1/traces' }, String)!
   traces.push(tracing)
   const start = performance.now()
   expect(await tracing.run('model.complete', 'LLM', {}, {}, async () => 42)).toBe(42)
@@ -83,7 +83,7 @@ it('omits oversized embedded JSON, data URLs, binary and error fields', async ()
 })
 
 it('does not propagate synchronous exporter failures or serialization failures', async () => {
-  const tracing = createAgentTracing({ LOFIBOT_TRACE_ENABLED: '1' }, () => { throw new Error('redactor failed') }, {
+  const tracing = createAgentTracing({ LKLBOT_TRACE_ENABLED: '1' }, () => { throw new Error('redactor failed') }, {
     export() { throw new Error('export failed') }, shutdown: async () => {},
   })!
   traces.push(tracing)
@@ -95,7 +95,7 @@ it('does not propagate synchronous exporter failures or serialization failures',
 })
 
 it('bounds shutdown with an exporter that never completes', async () => {
-  const tracing = createAgentTracing({ LOFIBOT_TRACE_ENABLED: '1' }, String, {
+  const tracing = createAgentTracing({ LKLBOT_TRACE_ENABLED: '1' }, String, {
     export() {}, shutdown: async () => {},
   })!
   traces.push(tracing)
@@ -107,10 +107,10 @@ it('bounds shutdown with an exporter that never completes', async () => {
 
 it('rejects snapshotted ambient OTLP authorization before creating the exporter', () => {
   vi.stubEnv('OTEL_EXPORTER_OTLP_HEADERS', 'authorization=Bearer%20private-ambient')
-  expect(createAgentTracing({ LOFIBOT_TRACE_ENABLED: '1' }, String)).toBeUndefined()
+  expect(createAgentTracing({ LKLBOT_TRACE_ENABLED: '1' }, String)).toBeUndefined()
   vi.stubEnv('OTEL_EXPORTER_OTLP_HEADERS', '')
   vi.stubEnv('OTEL_EXPORTER_OTLP_TRACES_HEADERS', 'cookie=private-cookie')
-  expect(createAgentTracing({ LOFIBOT_TRACE_ENABLED: '1' }, String)).toBeUndefined()
+  expect(createAgentTracing({ LKLBOT_TRACE_ENABLED: '1' }, String)).toBeUndefined()
 })
 
 
@@ -130,7 +130,7 @@ it('does not load any OpenTelemetry SDK or exporter when tracing is disabled', (
 
 it('redacts known numeric credentials while retaining benign numeric values', async () => {
   const exporter = new InMemorySpanExporter()
-  const tracing = createAgentTracing({ LOFIBOT_TRACE_ENABLED: '1' }, text => text.replaceAll('8391', '[redacted]'), exporter)!
+  const tracing = createAgentTracing({ LKLBOT_TRACE_ENABLED: '1' }, text => text.replaceAll('8391', '[redacted]'), exporter)!
   traces.push(tracing)
   await tracing.run('tool.invoke', 'TOOL', {}, { otp: 8391, text: '8391', benign: 42, zero: 0, enabled: true }, async () => ({ value: 8391, ordinary: 3.14 }))
   await tracing.flush()
@@ -162,7 +162,7 @@ it('reads at most 64 own property descriptors without invoking accessors', async
 
 it('redacts known boolean credentials while retaining benign primitive types', async () => {
   const exporter = new InMemorySpanExporter()
-  const tracing = createAgentTracing({ LOFIBOT_TRACE_ENABLED: '1' }, text => text.replaceAll('false', '[redacted]'), exporter)!
+  const tracing = createAgentTracing({ LKLBOT_TRACE_ENABLED: '1' }, text => text.replaceAll('false', '[redacted]'), exporter)!
   traces.push(tracing)
   await tracing.run('tool.invoke', 'TOOL', {}, { flag: false, text: 'false', benign: true, ordinary: 42 }, async () => false)
   await tracing.flush()

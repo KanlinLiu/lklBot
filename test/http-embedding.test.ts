@@ -14,7 +14,7 @@ const options = { base: 'https://example.test/v1', model: 'model', apiKey: 'priv
 describe('HTTP embeddings', () => {
   it('uses offline defaults and rejects incomplete explicit configuration', () => {
     expect(embeddingFromEnv({}).id).toContain('hashed')
-    expect(() => embeddingFromEnv({ LOFIBOT_EMBEDDING_PROVIDER: 'openai' })).toThrow('require')
+    expect(() => embeddingFromEnv({ LKLBOT_EMBEDDING_PROVIDER: 'openai' })).toThrow('require')
     expect(() => new HttpEmbedding({ ...options, base: 'http://example.test' })).toThrow('HTTPS')
   })
   it('normalizes indexed responses, batches and caches without exposing credentials in identity', async () => {

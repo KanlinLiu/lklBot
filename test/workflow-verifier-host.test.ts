@@ -15,7 +15,7 @@ afterEach(() => {
 })
 
 function fixture() {
-  const source = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-local-verification-'))
+  const source = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-local-verification-'))
   temporary.push(source)
   const git = (...args: string[]) => execFileSync('/usr/bin/git', args, { cwd: source, encoding: 'utf8' }).trim()
   git('init', '-q', '--template=')
@@ -72,7 +72,7 @@ describe('local workflow verification host', () => {
   it('rejects a configured source alias retargeted to another checkout', async () => {
     const { source, baseline } = fixture()
     const replacement = fixture().source
-    const aliases = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-verification-alias-'))
+    const aliases = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-verification-alias-'))
     temporary.push(aliases)
     const alias = path.join(aliases, 'repo')
     fs.symlinkSync(source, alias)
@@ -85,7 +85,7 @@ describe('local workflow verification host', () => {
   })
 
   it('stops a Git-style process group before returning an abort', async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-verification-process-'))
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-verification-process-'))
     temporary.push(root)
     const controller = new AbortController()
     const reason = new Error('workflow lease expired during Git setup')
@@ -122,7 +122,7 @@ describe('local workflow verification host', () => {
 
   it.skipIf(!hasSandbox())('captures before/after exit outcomes from private read-only snapshots', async () => {
     const { source, baseline, candidate } = fixture()
-    vi.stubEnv('LOFIBOT_TEST_VERIFIER_SECRET', 'fixture sentinel')
+    vi.stubEnv('LKLBOT_TEST_VERIFIER_SECRET', 'fixture sentinel')
     const privateFile = path.join(source, 'host-only.txt')
     fs.writeFileSync(privateFile, 'fixture sentinel')
     const verifier = createLocalWorkflowVerifier({
@@ -130,7 +130,7 @@ describe('local workflow verification host', () => {
       argv: [process.execPath, '-e', `
         const fs = require('node:fs');
         const path = require('node:path');
-        if (process.env.LOFIBOT_TEST_VERIFIER_SECRET) process.exit(21);
+        if (process.env.LKLBOT_TEST_VERIFIER_SECRET) process.exit(21);
         try { fs.readFileSync(${JSON.stringify(privateFile)}); process.exit(24); } catch {}
         if (process.env.HOME === ${JSON.stringify(os.homedir())}) process.exit(22);
         fs.writeFileSync(path.join(process.env.TMPDIR, 'scratch.txt'), 'scratch');
@@ -172,7 +172,7 @@ describe('local workflow verification host', () => {
     try {
       const deadline = Date.now() + 4000
       while (!workspace && Date.now() < deadline) {
-        workspace = fs.readdirSync(tempRoot).filter(name => name.startsWith('lofibot-workflow-'))
+        workspace = fs.readdirSync(tempRoot).filter(name => name.startsWith('lklbot-workflow-'))
           .map(name => path.join(tempRoot, name))
           .find(dir => fs.existsSync(path.join(dir, 'scratch', marker)))
         if (!workspace) await delay(20)
@@ -196,7 +196,7 @@ describe('local workflow verification host', () => {
     const excessive = createLocalWorkflowVerifier({
       ...common, argv: [process.execPath, '-e', 'process.stdout.write("x".repeat(1024 * 1024))'],
     })
-    const missing = createLocalWorkflowVerifier({ ...common, argv: ['/usr/bin/lofibot-fixture-missing'] })
+    const missing = createLocalWorkflowVerifier({ ...common, argv: ['/usr/bin/lklbot-fixture-missing'] })
     await expect(timeout.verify(baseline)).resolves.toMatchObject({ outcome: { kind: 'timeout' } })
     await expect(signal.verify(baseline)).resolves.toMatchObject({ outcome: { kind: 'signal' } })
     await expect(excessive.verify(baseline)).resolves.toMatchObject({ outcome: { kind: 'execution-error' } })

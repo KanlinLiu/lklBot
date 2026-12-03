@@ -23,7 +23,7 @@ function controlledPath(which: WhichMode, home: string): string {
 }
 
 function emptyHome(): string {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-os-import-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-os-import-'))
   tempHomes.push(home)
   return home
 }
@@ -122,7 +122,7 @@ describe.each([
         HOME: home,
         TMPDIR: home,
         CI: 'true',
-        LOFIBOT_ALLOW_MOCK_FIXTURE: '1',
+        LKLBOT_ALLOW_MOCK_FIXTURE: '1',
         NODE_NO_WARNINGS: '1',
       },
       encoding: 'utf8',

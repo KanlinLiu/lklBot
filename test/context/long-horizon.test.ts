@@ -20,7 +20,7 @@ const redact = (text: string) => text
 const blank = (): CompactionSummary => ({ version: 1, goal: 'Ship the migration', constraints: ['pnpm only'], progress: { completed: [], inProgress: ['migration'], blocked: [] }, decisions: [], verifiedFacts: [], failedAttempts: [], nextSteps: ['continue'], criticalContext: [], readFiles: [], modifiedFiles: [], evidenceRefs: [] })
 
 function open() {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-context-horizon-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-context-horizon-'))
   let store = new Store(home)
   let journal = new SessionJournal(path.join(home, 'sessions'), store, () => {})
   let metrics = new Metrics(home)
@@ -129,7 +129,7 @@ it('maintains a bounded 500-step journal with repeated compaction, a large spill
   expect(recovered.summary.constraints).toContain('Do not deploy')
   expect(recovered.tools).toBe(500)
   const report = { steps: 500, wallTimeMs: Math.round(performance.now() - begun), maximumInputTokens, compactions, toolExecutions: executed.size, model: 'deterministic fixture; not semantic-quality evaluation' }
-  fs.writeFileSync(path.join(os.tmpdir(), 'lofibot-context-long-horizon-benchmark.json'), JSON.stringify(report, null, 2))
+  fs.writeFileSync(path.join(os.tmpdir(), 'lklbot-context-long-horizon-benchmark.json'), JSON.stringify(report, null, 2))
 }, 30000)
 
 it('never accepts a synthetic report as verified evidence, but supplies genuine verification records', async () => {

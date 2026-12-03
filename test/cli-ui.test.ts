@@ -48,7 +48,7 @@ afterEach(async () => {
 })
 
 function tempHome(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-ui-'))
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-ui-'))
 }
 
 function databaseFiles(home: string): string[] {
@@ -295,8 +295,8 @@ describe('local UI server', () => {
       cwd: process.cwd(),
       env: {
         ...process.env,
-        LOFIBOT_HOME: home,
-        LOFIBOT_UI_TOKEN: TOKEN,
+        LKLBOT_HOME: home,
+        LKLBOT_UI_TOKEN: TOKEN,
         NODE_NO_WARNINGS: '1',
       },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -340,7 +340,7 @@ describe('local UI server', () => {
     expect(response.headers['x-content-type-options']).toBe('nosniff')
     expect(String(response.headers['content-security-policy'])).toBe(HTML_CSP)
 
-    expect(response.body).toContain('LofiBot Dashboard')
+    expect(response.body).toContain('lklBot Dashboard')
     expect(response.body).toContain('&lt;script&gt;alert(&quot;escaped&quot;)&lt;/script&gt; &amp; &quot;quoted&quot;')
     expect(response.body).not.toContain(TITLE)
     expect(response.body).toContain('tkt_ui_1')
@@ -716,7 +716,7 @@ describe('local UI server', () => {
       fs.rmSync(home, { recursive: true, force: true })
     })
 
-    vi.stubEnv('LOFIBOT_UI_TOKEN', '')
+    vi.stubEnv('LKLBOT_UI_TOKEN', '')
     await expect(runUi(home, { token: '' })).rejects.toThrow(/requires a token/)
     await expect(runUi(home, { token: 'short-token' })).rejects.toThrow(/at least 16/)
     await expect(
@@ -744,10 +744,10 @@ describe('local UI server', () => {
     const before = databaseHash(home)
     cleanup.push(() => { fs.rmSync(home, { recursive: true, force: true }) })
     const entry = new URL('../src/cli/ui.ts', import.meta.url).href
-    const script = `import { runUi } from ${JSON.stringify(entry)}; await runUi(process.env.LOFIBOT_UI_HOME, { port: 0 })`
+    const script = `import { runUi } from ${JSON.stringify(entry)}; await runUi(process.env.LKLBOT_UI_HOME, { port: 0 })`
     const child = spawn(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', script], {
       cwd: process.cwd(),
-      env: { ...process.env, LOFIBOT_UI_TOKEN: TOKEN, LOFIBOT_UI_HOME: home },
+      env: { ...process.env, LKLBOT_UI_TOKEN: TOKEN, LKLBOT_UI_HOME: home },
       stdio: ['ignore', 'pipe', 'pipe'],
     })
     let stdout = ''

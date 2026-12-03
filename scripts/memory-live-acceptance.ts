@@ -83,7 +83,7 @@ function append(store: Store, sessionId: string, text: string): void {
 }
 
 async function runCase(scenario: Case, model: Model) {
-  const home = mkdtempSync(path.join(os.tmpdir(), 'lofibot-memory-live-'))
+  const home = mkdtempSync(path.join(os.tmpdir(), 'lklbot-memory-live-'))
   const began = performance.now()
   const received: string[] = []
   const providerErrors: string[] = []

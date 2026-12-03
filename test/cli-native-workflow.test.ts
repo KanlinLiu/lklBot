@@ -5,7 +5,7 @@ import path from 'node:path'
 import { expect, it } from 'vitest'
 
 it('runs a native repair through the CLI and leaves the source unchanged', () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-cli-workflow-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-cli-workflow-'))
   try {
     const source = path.join(home, 'source')
     fs.mkdirSync(source)
@@ -36,8 +36,8 @@ it('runs a native repair through the CLI and leaves the source unchanged', () =>
     ], {
       cwd: process.cwd(), encoding: 'utf8', timeout: 30_000,
       env: {
-        PATH: process.env.PATH, HOME: home, LOFIBOT_HOME: home, TMPDIR: home,
-        TSX_DISABLE_CACHE: '1', LOFIBOT_ALLOW_MOCK_FIXTURE: '1', NODE_NO_WARNINGS: '1', CI: 'true',
+        PATH: process.env.PATH, HOME: home, LKLBOT_HOME: home, TMPDIR: home,
+        TSX_DISABLE_CACHE: '1', LKLBOT_ALLOW_MOCK_FIXTURE: '1', NODE_NO_WARNINGS: '1', CI: 'true',
       },
     })
     expect(result.status, result.stderr || result.error?.message).toBe(0)
@@ -51,7 +51,7 @@ it('runs a native repair through the CLI and leaves the source unchanged', () =>
 }, 35_000)
 
 it('resumes and retries a native Ticket from the standalone owner CLI', () => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lofibot-native-controls-'))
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'lklbot-native-controls-'))
   try {
     const source = path.join(home, 'source')
     fs.mkdirSync(source)
@@ -66,8 +66,8 @@ it('resumes and retries a native Ticket from the standalone owner CLI', () => {
       return spawnSync(process.execPath, ['--import', 'tsx', 'src/cli/main.ts', ...args], {
         cwd: process.cwd(), encoding: 'utf8', timeout: 30_000,
         env: {
-          PATH: process.env.PATH, HOME: home, LOFIBOT_HOME: home, TMPDIR: home,
-          TSX_DISABLE_CACHE: '1', LOFIBOT_ALLOW_MOCK_FIXTURE: '1', NODE_NO_WARNINGS: '1', CI: 'true',
+          PATH: process.env.PATH, HOME: home, LKLBOT_HOME: home, TMPDIR: home,
+          TSX_DISABLE_CACHE: '1', LKLBOT_ALLOW_MOCK_FIXTURE: '1', NODE_NO_WARNINGS: '1', CI: 'true',
         },
       })
     }

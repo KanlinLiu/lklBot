@@ -125,7 +125,7 @@ impl Writer {
     ) -> io::Result<Self> {
         let (commands, incoming) = mpsc::channel();
         let (outgoing, results) = mpsc::channel();
-        std::thread::Builder::new().name("lofibot-settings".into()).spawn(move || {
+        std::thread::Builder::new().name("lklbot-settings".into()).spawn(move || {
             let mut failed = HashSet::new();
             for command in incoming {
                 match command {
@@ -276,7 +276,7 @@ mod tests {
     fn enqueues_changes_while_another_window_holds_the_settings_lock() {
         use std::sync::Arc;
         let home = std::env::temp_dir().join(format!(
-            "lofibot-settings-async-{}-{}", std::process::id(),
+            "lklbot-settings-async-{}-{}", std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos(),
         ));
         save(&home, Change::Audio(true)).unwrap();
@@ -300,7 +300,7 @@ mod tests {
     #[test]
     fn queued_terminal_write_holds_ownership_until_it_finishes() {
         let home = std::env::temp_dir().join(format!(
-            "lofibot-terminal-pending-{}-{}", std::process::id(),
+            "lklbot-terminal-pending-{}-{}", std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos(),
         ));
         let claim = Arc::new(claim_terminal_layout(&home, 4).unwrap());
@@ -337,7 +337,7 @@ mod tests {
     #[test]
     fn only_one_window_owns_a_project_terminal_layout_at_a_time() {
         let home = std::env::temp_dir().join(format!(
-            "lofibot-terminal-owner-{}-{}", std::process::id(),
+            "lklbot-terminal-owner-{}-{}", std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos(),
         ));
         let first = claim_terminal_layout(&home, 4).unwrap();
@@ -352,7 +352,7 @@ mod tests {
     #[test]
     fn terminal_layout_is_scoped_to_project_and_profile() {
         let root = std::env::temp_dir().join(format!(
-            "lofibot-terminal-settings-{}-{}", std::process::id(),
+            "lklbot-terminal-settings-{}-{}", std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos(),
         ));
         let home = root.join("first");
@@ -381,7 +381,7 @@ mod tests {
     #[test]
     fn pane_widths_reload_per_project_without_overwriting_the_other_pane() {
         let root = std::env::temp_dir().join(format!(
-            "lofibot-pane-settings-{}-{}", std::process::id(),
+            "lklbot-pane-settings-{}-{}", std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos(),
         ));
         let first = Writer::open(root.clone(), Arc::new(|| {})).unwrap();
@@ -402,7 +402,7 @@ mod tests {
     #[test]
     fn preferences_reload_without_crossing_agent_profiles() {
         let root = std::env::temp_dir().join(format!(
-            "lofibot-desktop-settings-{}-{}", std::process::id(),
+            "lklbot-desktop-settings-{}-{}", std::process::id(),
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos(),
         ));
         let first = root.join("first");

@@ -31,9 +31,9 @@ it('manual compact never launches configured MCP processes', () => {
   store.close()
   try {
     const result=spawnSync(process.execPath,['--import','tsx','src/cli/main.ts','compact','--session','worker_idle'],{
-      cwd:process.cwd(),encoding:'utf8',timeout:15000,env:{...process.env,NODE_NO_WARNINGS:'1',LOFIBOT_HOME:home,
-        LOFIBOT_GATEWAY_URL:'',LOFIBOT_API_BASE:'http://127.0.0.1:9/v1',LOFIBOT_API_KEY:'fixture-key',LOFIBOT_API_MODEL:'fixture-model',
-        LOFIBOT_MCP_SERVERS:JSON.stringify([{name:'sentinel',command:process.execPath,args:['-e',`require('node:fs').writeFileSync(${JSON.stringify(marker)},'started');process.stdin.resume()`],timeoutMs:1000}]),
+      cwd:process.cwd(),encoding:'utf8',timeout:15000,env:{...process.env,NODE_NO_WARNINGS:'1',LKLBOT_HOME:home,
+        LKLBOT_GATEWAY_URL:'',LKLBOT_API_BASE:'http://127.0.0.1:9/v1',LKLBOT_API_KEY:'fixture-key',LKLBOT_API_MODEL:'fixture-model',
+        LKLBOT_MCP_SERVERS:JSON.stringify([{name:'sentinel',command:process.execPath,args:['-e',`require('node:fs').writeFileSync(${JSON.stringify(marker)},'started');process.stdin.resume()`],timeoutMs:1000}]),
       },
     })
     expect(result.status,result.stderr).toBe(0)

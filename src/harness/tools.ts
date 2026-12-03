@@ -864,14 +864,14 @@ function executorTools(ports: RolePortFor<'worker'>, deps: WorkerToolDeps): Tool
           `answers=${APPROVAL_ANSWERS.join(',')}`,
           clarification
             ? 'The Worker stopped with a question. Tell the owner to answer it using approve with --note, or deny or dismiss to continue without an answer. Answering grants no permission for any action.'
-            : 'The Worker stopped. Tell the owner the exact action and action id in one short message and wait. The card is bound to that exact action text; if it changes, a new approval is required. You cannot answer the card yourself; the owner runs lofibot approve, deny, or dismiss.',
+            : 'The Worker stopped. Tell the owner the exact action and action id in one short message and wait. The card is bound to that exact action text; if it changes, a new approval is required. You cannot answer the card yourself; the owner runs lklbot approve, deny, or dismiss.',
         ].join('\n')
         try {
           await deps.routerTurn(prompt)
         } catch (error) {
           // The approval is already persisted, and the Worker stops on it. A
           // failed question must not turn the tool result into an error; the
-          // owner can still find the request with `lofibot approvals`.
+          // owner can still find the request with `lklbot approvals`.
           deps.log(
             `[approval] owner question not delivered approvalId=${result.approvalId}:`
             + ` ${error instanceof Error ? error.message : String(error)}`,

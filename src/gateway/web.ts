@@ -2,7 +2,7 @@
 export function dashboardHtml(): string {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LofiBot Gateway</title>
+<title>lklBot Gateway</title>
 <style>
  :root { color-scheme: dark; background: #101735; color: #fbf4f8; }
  body { font: 14px/1.5 -apple-system, system-ui, sans-serif; margin: clamp(1rem, 4vw, 2rem); }
@@ -12,7 +12,7 @@ export function dashboardHtml(): string {
  .muted { color: #b7c7e8; }
 </style></head>
 <body>
-<h1>LofiBot Gateway</h1>
+<h1>lklBot Gateway</h1>
 <p class="muted">Minimal read-only dashboard. Live providers / plugins / metrics from <code>/health</code> (refreshes every 3s).</p>
 <pre id="out">loading…</pre>
 <script>

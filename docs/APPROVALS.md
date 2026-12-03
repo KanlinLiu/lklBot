@@ -25,7 +25,7 @@ can present to unlock anything.
    ask the question.
 3. The tool asks the Router to tell the owner what needs approval. The Router
    gets the action, the reason, and the approval id.
-4. The owner runs `lofibot approvals`, then `lofibot approve`, `deny`, or
+4. The owner runs `lklbot approvals`, then `lklbot approve`, `deny`, or
    `dismiss` with the ticket id and approval id. The card shows the action id.
 5. The decision, Worker guidance, and a resume event commit together. The
    resident inbox worker verifies the saved action before starting the normal
@@ -47,7 +47,7 @@ result requires verification before further action.
 
 A Worker can ask an owner question with `request_approval` by setting
 `clarification: true` and putting the question in `action`. Answer with
-`lofibot approve <ticketId> <approvalId> --note "answer"`. The host accepts a
+`lklbot approve <ticketId> <approvalId> --note "answer"`. The host accepts a
 non-empty answer of at most 300 characters and carries it into the original
 tool result when the session resumes. Deny and dismiss resume without an
 answer. A clarification grants no capability permission. Use the existing
@@ -62,12 +62,12 @@ live target before it can safely use any existing UI plan.
 ## CLI
 
 ```bash
-lofibot approvals                     # pending cards across live tickets
-lofibot approvals --json
-lofibot approve <ticketId> <approvalId> [--note "ship it"] [--action-id act_...]
-lofibot deny <ticketId> <approvalId> [--note "use the staging bucket"]
-lofibot dismiss <ticketId> <approvalId> [--note "not now"]
-lofibot collab <ticketId>             # pending and decided requests on one ticket
+lklbot approvals                     # pending cards across live tickets
+lklbot approvals --json
+lklbot approve <ticketId> <approvalId> [--note "ship it"] [--action-id act_...]
+lklbot deny <ticketId> <approvalId> [--note "use the staging bucket"]
+lklbot dismiss <ticketId> <approvalId> [--note "not now"]
+lklbot collab <ticketId>             # pending and decided requests on one ticket
 ```
 
 `ticketId` accepts an exact id, a unique prefix, or `latest`.
@@ -76,7 +76,7 @@ lofibot collab <ticketId>             # pending and decided requests on one tick
 
 - **One pending request per ticket.** A second request is refused; the Worker
   must wait for the first decision.
-- **Requests and pauses are separate.** A human pause (`lofibot pause`) still
+- **Requests and pauses are separate.** A human pause (`lklbot pause`) still
   blocks replies. An approval hold does not, because the question has to reach
   the owner. A paused ticket cannot request approval.
 - **The decision is checked, not inferred.** Deciding requires the exact
@@ -105,13 +105,13 @@ lofibot collab <ticketId>             # pending and decided requests on one tick
 - Decisions are CLI-only. A channel adapter cannot approve yet; wiring a
   channel reply to the command requires an authenticated owner identity and a
   signed approval, which is a later change.
-- Approving resumes the ticket, which starts model turns. Like `lofibot resume`,
+- Approving resumes the ticket, which starts model turns. Like `lklbot resume`,
   `approve`, `deny`, and `dismiss` require a configured live model; without one
   the command fails before deciding, so guidance is not consumed by a mock.
   There is no "approve but keep paused" mode: while the ticket is paused, all
-  three commands refuse and leave the request pending; run `lofibot resume`
+  three commands refuse and leave the request pending; run `lklbot resume`
   first.
-- `lofibot approvals` lists live tickets only. A pending request on an ended
+- `lklbot approvals` lists live tickets only. A pending request on an ended
   ticket is stale and is not shown; `collab` still shows the history.
 - The structured `actionId` binds the card to its text; it is not a machine
   description of the operation. The Worker is still trusted to describe the
@@ -128,8 +128,8 @@ lofibot collab <ticketId>             # pending and decided requests on one tick
 
 Stop instances sharing the same state, including channel and mesh services,
 before enabling restricted mode. Start the serving process with
-`LOFIBOT_TOOL_PERMISSIONS=restricted`. The setting is saved in SQLite and
-applies when any LofiBot Runtime opens that state, including CLI and desktop
+`LKLBOT_TOOL_PERMISSIONS=restricted`. The setting is saved in SQLite and
+applies when any lklBot Runtime opens that state, including CLI and desktop
 processes without the variable. The environment can enable the restriction,
 and omitting it does not disable a saved policy. State with no saved policy
 and no opt-in keeps the existing defaults.
@@ -143,7 +143,7 @@ tool, execute MCP commands, use browser or vault tools, or invoke the publisher
 directly. Unsupported tool calls fail before tool execution. Automatic
 Dreaming is disabled in this mode because it can change durable memory.
 
-The policy applies to LofiBot Runtimes and prevents their Outbox from starting
+The policy applies to lklBot Runtimes and prevents their Outbox from starting
 remote sends. It cannot cancel already-running external effects or constrain
 commands the owner runs directly. Restricted mode refuses remote mesh,
 Google connectors, MCP servers, and resident iMessage, Feishu, or GitHub

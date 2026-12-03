@@ -105,7 +105,7 @@ export function createLocalWorkflowImplementation(
       // Linux strict mode mounts a new /tmp, so checkout and scratch need
       // sibling binds outside that mount.
       const base = fs.realpathSync(platform === 'linux' ? '/var/tmp' : os.tmpdir())
-      const root = fs.mkdtempSync(path.join(base, 'lofibot-implementation-'))
+      const root = fs.mkdtempSync(path.join(base, 'lklbot-implementation-'))
       const checkout = path.join(root, 'checkout')
       const scratch = path.join(root, 'scratch')
       try {

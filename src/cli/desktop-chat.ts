@@ -210,7 +210,7 @@ export async function chatTurn(
 
 function resolveDesktopModel(): { model: Model; label: string } {
   const live = resolveLiveModelApi()
-  if (!live && process.env.LOFIBOT_ALLOW_MOCK_FIXTURE === '1') {
+  if (!live && process.env.LKLBOT_ALLOW_MOCK_FIXTURE === '1') {
     return { model: new MockModel(), label: 'Offline fixture' }
   }
   const model = requireLiveModelFromEnv()
@@ -223,7 +223,7 @@ function resolveDesktopModel(): { model: Model; label: string } {
 }
 
 function desktopWorkspaceSource(): string | undefined {
-  const project = process.env.LOFIBOT_DESKTOP_PROJECT_ROOT
+  const project = process.env.LKLBOT_DESKTOP_PROJECT_ROOT
   if (project === undefined) return undefined
   if (requiredMeshCapabilities(process.env).length) {
     throw new Error('Local desktop projects cannot run with required remote worker capabilities.')
@@ -266,7 +266,7 @@ export async function runDesktopChat(home: string): Promise<void> {
   }
   process.stdout.on('error', disconnect)
   // Covers a window process exiting before its shutdown message reaches stdin.
-  const parent = Number(process.env.LOFIBOT_DESKTOP_PARENT_PID)
+  const parent = Number(process.env.LKLBOT_DESKTOP_PARENT_PID)
   const monitor = Number.isSafeInteger(parent) && parent > 1
     ? setInterval(() => {
       try {
@@ -277,16 +277,16 @@ export async function runDesktopChat(home: string): Promise<void> {
     }, 1_000).unref()
     : undefined
   try {
-    const protocol = process.env.LOFIBOT_DESKTOP_PROTOCOL
+    const protocol = process.env.LKLBOT_DESKTOP_PROTOCOL
     if (protocol !== undefined && protocol !== DESKTOP_PROTOCOL_VERSION) {
-      emit('error', 'Unsupported desktop bridge protocol. Update the LofiBot client and backend together.')
+      emit('error', 'Unsupported desktop bridge protocol. Update the lklBot client and backend together.')
       return
     }
     let selection: ReturnType<typeof resolveDesktopModel>
     try {
       selection = resolveDesktopModel()
     } catch {
-      emit('error', 'No usable desktop model configuration. Run lofibot setup or configure a model provider, then reopen LofiBot.')
+      emit('error', 'No usable desktop model configuration. Run lklbot setup or configure a model provider, then reopen lklBot.')
       return
     }
     let workspaceSourceRepo: string | undefined
@@ -302,7 +302,7 @@ export async function runDesktopChat(home: string): Promise<void> {
       jobDelayMs: 20,
       watchdogIntervalMs: 60_000,
     })
-    const conversation = process.env.LOFIBOT_DESKTOP_CONVERSATION ?? 'local'
+    const conversation = process.env.LKLBOT_DESKTOP_CONVERSATION ?? 'local'
     if (!validDesktopConversationId(conversation)) {
       throw new Error('Invalid desktop conversation ID.')
     }
@@ -370,11 +370,11 @@ export async function runDesktopChat(home: string): Promise<void> {
           }
           if (type === 'receipt') emit(type, { state: text, history: readDesktopHistory(store, session) })
           else if (type === 'stopped' && protocol === undefined) emit('reply', text || 'Task stopped.')
-          else if (frameId && protocol !== undefined && process.env.LOFIBOT_DESKTOP_PREVIEW_IDS === '1'
+          else if (frameId && protocol !== undefined && process.env.LKLBOT_DESKTOP_PREVIEW_IDS === '1'
             && (type === 'preview' || type === 'delta')) {
             emitFrame({ type: type === 'preview' ? 'previewframe' : 'replycommit', text: { previewId: frameId, text } })
           } else if (type !== 'task' || protocol !== undefined) emit(type, text)
-        }, workspaceSourceRepo, protocol !== undefined && process.env.LOFIBOT_DESKTOP_PREVIEW === '1'
+        }, workspaceSourceRepo, protocol !== undefined && process.env.LKLBOT_DESKTOP_PREVIEW === '1'
           ? bridgeLifetime.signal : undefined, requestId(request))
       } catch (error) {
         emit('error', error instanceof Error ? error.message : 'Chat failed.')

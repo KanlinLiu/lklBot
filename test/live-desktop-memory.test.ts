@@ -11,8 +11,8 @@ import { Metrics } from '../src/metrics/metrics.ts'
 import type { EnvPort, RolePorts } from '../src/shared/ports.ts'
 import { Store } from '../src/store/sqlite.ts'
 
-const enabled = process.env.LOFIBOT_DESKTOP_MEMORY_LIVE === '1'
-  && process.env.LOFIBOT_ALLOW_MOCK_FIXTURE !== '1'
+const enabled = process.env.LKLBOT_DESKTOP_MEMORY_LIVE === '1'
+  && process.env.LKLBOT_ALLOW_MOCK_FIXTURE !== '1'
 
 const desktopThread = 'cli:desktop-memory-fixture'
 const competingThread = 'cli:desktop-memory-other'
@@ -85,7 +85,7 @@ async function recall(home: string, store: Store, provider: Model, ticket: strin
 describe.skipIf(!enabled)('desktop memory live acceptance', () => {
   it('recalls paraphrased notes across worker and store restarts, resolves competing records across languages, and isolates new conversations', async () => {
     const provider = requireLiveModelFromEnv()
-    const home = mkdtempSync(join(tmpdir(), 'lofibot-desktop-memory-live-'))
+    const home = mkdtempSync(join(tmpdir(), 'lklbot-desktop-memory-live-'))
     let store = new Store(home)
     try {
       remember(store, 'seed-local', desktopThread, [
