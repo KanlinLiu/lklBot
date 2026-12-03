@@ -265,7 +265,7 @@ describe('backupStore', () => {
   it('refuses an empty home with an actionable message', () => {
     const home = tempDir('lklbot-backup-empty-')
     const out = path.join(tempDir('lklbot-backup-empty-out-'), 'snapshot.db')
-    expectUserError(() => backupStore(home, out), /no store at .*lklbot\.db/)
+    expectUserError(() => backupStore(home, out), /no store at .*lofibot\.db/)
   })
 
   it('refuses to back up a store recorded by a newer schema version', () => {
